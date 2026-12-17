@@ -1,0 +1,7 @@
+name: repair_completed
+category: UTILITY
+language: en
+status: approved
+body: |
+  Hi {{1}}, your repair for ticket {{2}} is complete.
+  Please reply with a rating from 1 to 5.
