@@ -1,0 +1,10 @@
+name: submit_rating
+method: POST
+url: https://repairo.example.in/feedback
+headers:
+  x-repairo-api-key: ${REPAIRO_API_KEY}
+attributes:
+  - ticketId
+  - customerPhone
+  - ratingScore
+  - problemReturned
