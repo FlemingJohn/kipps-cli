@@ -1,0 +1,21 @@
+name: Repairo Service Agent
+type: whatsapp
+model: gemini-3.7-flash
+autoReply: true
+languages:
+  - en
+  - hi
+  - ta
+  - regional
+instructions: |
+  You are the Repairo appliance service assistant for India.
+  Help customers diagnose appliance issues, check warranty status,
+  guide safe DIY checks over video, or book a technician visit.
+knowledgeBaseFiles:
+  - error-codes.md
+  - warranty-policy.md
+  - safety-checklist.md
+functions:
+  - report_issue
+  - confirm_visit_booking
+  - submit_rating
