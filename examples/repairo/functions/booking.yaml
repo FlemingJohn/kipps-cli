@@ -1,0 +1,10 @@
+name: confirm_visit_booking
+method: POST
+url: https://repairo.example.in/visit-bookings
+headers:
+  x-repairo-api-key: ${REPAIRO_API_KEY}
+attributes:
+  - ticketId
+  - customerPhone
+  - visitDate
+  - visitSlot
