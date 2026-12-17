@@ -1,0 +1,16 @@
+export const kippsEndpoints = {
+  login: "/api/login/",
+  userProfile: "/tenant/user-profile/",
+  organizations: "/tenant/organizations/",
+  agents: "/kipps/chatbot/",
+  agentDetail: (agentId: string) => `/kipps/chatbot/${agentId}/`,
+  agentDuplicate: (agentId: string) => `/kipps/chatbot/${agentId}/duplicate/`,
+  campaigns: "/campaign/campaigns/",
+  campaignStart: (campaignUuid: string) => `/campaign/campaigns/${campaignUuid}/start/`,
+  campaignWorkflowCheck: (campaignUuid: string) => `/campaign/campaigns/${campaignUuid}/workflow/check/`,
+  contacts: "/api/v1/contacts/contacts/",
+  contactsBulkUpload: "/api/v1/contacts/contacts/bulk_upload/",
+  contactsExportCsv: "/api/v1/contacts/contacts/export_csv/",
+  templates: "/integrations/whatsapp-templates/",
+  templatesSync: "/integrations/whatsapp-templates/sync/",
+} as const;
