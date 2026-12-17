@@ -1,0 +1,25 @@
+uuid: camp-repairo-save-contact-fields
+name: repairo-save-contact-fields
+status: running
+nodes:
+  - id: trigger
+    kind: trigger
+    label: API/Webhook
+  - id: router
+    kind: router
+    label: "Router: ticket_id not empty"
+  - id: save
+    kind: action
+    label: save contact
+  - id: end
+    kind: end
+    label: end
+edges:
+  - from: trigger
+    to: router
+  - from: router
+    to: save
+    condition: true
+  - from: router
+    to: end
+    condition: false
