@@ -1,0 +1,78 @@
+import { resolve } from "node:path";
+import { beforeEach, describe, expect, it } from "vitest";
+import { applyResourceBundle } from "../src/engine/apply.js";
+import { diffResourceBundle } from "../src/engine/diff.js";
+import { loadResourceFolder } from "../src/engine/load-resources.js";
+import { runCli } from "../src/index.js";
+import { resetMockStore } from "../src/kipps-client/kipps-client.js";
+
+function collectOutput(): { lines: string[]; writeLine: (line: string) => void } {
+  const lines: string[] = [];
+  return {
+    lines,
+    writeLine: (line: string) => {
+      lines.push(line);
+    },
+  };
+}
+
+describe("engine and CLI commands", () => {
+  beforeEach(() => {
+    resetMockStore();
+  });
+
+  it("loads examples/repairo resources and diffs against live mock state", () => {
+    const bundle = loadResourceFolder(resolve("examples/repairo"));
+    expect(bundle.agent?.name).toBe("Repairo Service Agent");
+    expect(bundle.functions).toHaveLength(3);
+    expect(bundle.templates).toHaveLength(1);
+    expect(bundle.campaigns).toHaveLength(1);
+
+    const changes = diffResourceBundle(bundle);
+    expect(changes.some((change) => change.kind === "agent" && change.operation === "update")).toBe(true);
+    expect(changes.some((change) => change.kind === "function" && change.operation === "create")).toBe(true);
+    expect(changes.some((change) => change.kind === "template" && change.operation === "warning")).toBe(true);
+
+    const summary = applyResourceBundle(bundle);
+    expect(summary.appliedAgents).toBe(1);
+    expect(summary.appliedFunctions).toBe(3);
+  });
+
+  it("runs doctor, diff, apply, chat, template sync, and trace tail commands", async () => {
+    const doctorOutput = collectOutput();
+    await runCli(["doctor"], doctorOutput.writeLine);
+    expect(doctorOutput.lines.join("\n")).toContain("gemini quota");
+    expect(doctorOutput.lines.join("\n")).toContain("FAIL");
+
+    const chatOutput = collectOutput();
+    await runCli(["chat", "--message", "book a technician"], chatOutput.writeLine);
+    expect(chatOutput.lines.join("\n")).toContain("Morning, afternoon, or evening?");
+    expect(chatOutput.lines.join("\n")).toContain("confirm_visit_booking");
+
+    const traceOutput = collectOutput();
+    await runCli(["trace", "tail", "confirm_visit_booking"], traceOutput.writeLine);
+    expect(traceOutput.lines.join("\n")).toContain("confirm_visit_booking");
+
+    const syncOutput = collectOutput();
+    await runCli(["template", "sync"], syncOutput.writeLine);
+    expect(syncOutput.lines.join("\n")).toContain("3 approved");
+  });
+
+  it("checks campaign workflow, duplicates agent, and exports contacts CSV", async () => {
+    const checkOutput = collectOutput();
+    await runCli(
+      ["campaign", "workflow-check", resolve("examples/repairo/campaigns/save-contact-fields.yaml")],
+      checkOutput.writeLine,
+    );
+    expect(checkOutput.lines.join("\n")).toContain("workflow valid");
+
+    const duplicateOutput = collectOutput();
+    await runCli(["agent", "duplicate", "Lead Qualifier"], duplicateOutput.writeLine);
+    expect(duplicateOutput.lines.join("\n")).toContain("Lead Qualifier Copy");
+
+    const exportOutput = collectOutput();
+    await runCli(["contact", "export"], exportOutput.writeLine);
+    expect(exportOutput.lines.join("\n")).toContain("phone,name,city,applianceType,ticketId,ticketStatus");
+    expect(exportOutput.lines.join("\n")).toContain("Arjun Mehta");
+  });
+});
