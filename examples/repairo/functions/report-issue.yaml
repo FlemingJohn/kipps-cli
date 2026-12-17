@@ -1,0 +1,13 @@
+name: report_issue
+method: POST
+url: https://repairo.example.in/issue-reports
+headers:
+  x-repairo-api-key: ${REPAIRO_API_KEY}
+attributes:
+  - customerPhone
+  - applianceType
+  - applianceModel
+  - errorCode
+  - errorCodeMeaning
+  - problemDescription
+  - purchaseDate
