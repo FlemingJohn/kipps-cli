@@ -3,7 +3,7 @@ import type { CampaignResource } from "../resources/campaign-schema.js";
 import type { ContactResource } from "../resources/contact-schema.js";
 import type { AgentFunctionResource } from "../resources/function-schema.js";
 import type { TemplateResource } from "../resources/template-schema.js";
-import { readCurrentSession, type LoginSession } from "./auth.js";
+import { readCurrentSession, requireSignedInSession, signOutSession, type LoginSession } from "./auth.js";
 import {
   initialAgents,
   initialCampaigns,
@@ -34,6 +34,7 @@ function formatCurrentClockTime(): string {
 }
 
 export function resetMockStore(): void {
+  signOutSession();
   agentsStore = structuredClone(initialAgents);
   functionsStore = structuredClone(initialFunctions);
   campaignsStore = structuredClone(initialCampaigns);
@@ -47,14 +48,17 @@ export function getAccountSummary(): LoginSession {
 }
 
 export function listAgents(): AgentResource[] {
+  requireSignedInSession();
   return agentsStore;
 }
 
 export function getAgentByIdentifier(identifier: string): AgentResource | undefined {
+  requireSignedInSession();
   return agentsStore.find((agent) => agent.id === identifier || agent.name === identifier);
 }
 
 export function applyAgent(agent: AgentResource): AgentResource {
+  requireSignedInSession();
   const existingIndex = agentsStore.findIndex((item) => item.name === agent.name);
   const savedAgent: AgentResource = {
     ...agent,
@@ -69,6 +73,7 @@ export function applyAgent(agent: AgentResource): AgentResource {
 }
 
 export function duplicateAgent(identifier: string): AgentResource {
+  requireSignedInSession();
   const original = getAgentByIdentifier(identifier);
   if (original === undefined) {
     throw new Error(`Agent not found: ${identifier}`);
@@ -83,10 +88,12 @@ export function duplicateAgent(identifier: string): AgentResource {
 }
 
 export function listFunctions(): AgentFunctionResource[] {
+  requireSignedInSession();
   return functionsStore;
 }
 
 export function applyAgentFunction(agentFunction: AgentFunctionResource): AgentFunctionResource {
+  requireSignedInSession();
   const existingIndex = functionsStore.findIndex((item) => item.name === agentFunction.name);
   if (existingIndex === -1) {
     functionsStore.push(agentFunction);
@@ -97,10 +104,12 @@ export function applyAgentFunction(agentFunction: AgentFunctionResource): AgentF
 }
 
 export function listCampaigns(): CampaignResource[] {
+  requireSignedInSession();
   return campaignsStore;
 }
 
 export function applyCampaign(campaign: CampaignResource): CampaignResource {
+  requireSignedInSession();
   const existingIndex = campaignsStore.findIndex((item) => item.uuid === campaign.uuid || item.name === campaign.name);
   if (existingIndex === -1) {
     campaignsStore.push(campaign);
@@ -111,6 +120,7 @@ export function applyCampaign(campaign: CampaignResource): CampaignResource {
 }
 
 export function startCampaign(campaignUuid: string): CampaignResource {
+  requireSignedInSession();
   const campaign = campaignsStore.find((item) => item.uuid === campaignUuid || item.name === campaignUuid);
   if (campaign === undefined) {
     throw new Error(`Campaign not found: ${campaignUuid}`);
@@ -134,10 +144,12 @@ export function checkCampaignWorkflow(campaign: CampaignResource): { valid: bool
 }
 
 export function listContacts(): ContactResource[] {
+  requireSignedInSession();
   return contactsStore;
 }
 
 export function importContactsFromCsv(csvContent: string): number {
+  requireSignedInSession();
   const lines = csvContent
     .split("\n")
     .map((line) => line.trim())
@@ -170,6 +182,7 @@ export function importContactsFromCsv(csvContent: string): number {
 }
 
 export function exportContactsToCsv(): string {
+  requireSignedInSession();
   const header = "phone,name,city,applianceType,ticketId,ticketStatus";
   const rows = contactsStore.map(
     (contact) =>
@@ -179,10 +192,12 @@ export function exportContactsToCsv(): string {
 }
 
 export function listTemplates(): TemplateResource[] {
+  requireSignedInSession();
   return templatesStore;
 }
 
 export function applyTemplate(template: TemplateResource): TemplateResource {
+  requireSignedInSession();
   const existingIndex = templatesStore.findIndex((item) => item.name === template.name);
   if (existingIndex === -1) {
     templatesStore.push(template);
@@ -193,6 +208,7 @@ export function applyTemplate(template: TemplateResource): TemplateResource {
 }
 
 export function syncTemplates(): TemplateResource[] {
+  requireSignedInSession();
   templatesStore = templatesStore.map((template) =>
     template.status === "pending" ? { ...template, status: "approved" } : template,
   );
@@ -200,10 +216,12 @@ export function syncTemplates(): TemplateResource[] {
 }
 
 export function listTraces(): TraceEntry[] {
+  requireSignedInSession();
   return tracesStore;
 }
 
 export function createMockTraceEntry(stepNumber: number): TraceEntry {
+  requireSignedInSession();
   const sampleSteps: Array<Omit<TraceEntry, "id" | "timestamp">> = [
     {
       functionName: "report_issue",
@@ -245,6 +263,7 @@ export function getInitialChatTurns(): ChatTurn[] {
 }
 
 export function sendMockChatMessage(agentName: string, customerMessage: string): ChatTurn {
+  requireSignedInSession();
   const normalized = customerMessage.toLowerCase();
   const timestamp = formatCurrentClockTime();
 
@@ -328,5 +347,6 @@ export function sendMockChatMessage(agentName: string, customerMessage: string):
 }
 
 export function runDoctorChecks(): DoctorCheckItem[] {
+  requireSignedInSession();
   return structuredClone(initialDoctorChecks);
 }
