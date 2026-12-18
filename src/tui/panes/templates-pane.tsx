@@ -2,6 +2,7 @@ import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import { listTemplates, syncTemplates } from "../../kipps-client/kipps-client.js";
 import type { TemplateResource } from "../../resources/template-schema.js";
+import { getStatusColor, kippsColors } from "../../theme.js";
 import { KeybindingsFooter } from "../components/keybindings-footer.js";
 import { Table, type TableColumn } from "../components/table.js";
 
@@ -11,23 +12,14 @@ export interface TemplatesPaneProps {
 }
 
 const templateColumns: Array<TableColumn<TemplateResource>> = [
-  { key: "name", title: "TEMPLATE", width: 26, getValue: (template) => template.name },
-  { key: "category", title: "CATEGORY", width: 15, getValue: (template) => template.category },
-  { key: "language", title: "LANG", width: 8, getValue: (template) => template.language },
+  { key: "name", title: "TEMPLATE", getValue: (template) => template.name },
+  { key: "category", title: "CATEGORY", getValue: (template) => template.category },
+  { key: "language", title: "LANG", getValue: (template) => template.language },
   {
     key: "status",
     title: "STATUS",
-    width: 12,
     getValue: (template) => template.status,
-    getColor: (template) => {
-      if (template.status === "approved") {
-        return "green";
-      }
-      if (template.status === "pending") {
-        return "yellow";
-      }
-      return "red";
-    },
+    getColor: (template) => getStatusColor(template.status),
   },
 ];
 
@@ -55,27 +47,19 @@ export function TemplatesPane({ promptEmpty, statusMessage }: TemplatesPaneProps
 
   return (
     <Box flexDirection="column" flexGrow={1} justifyContent="space-between">
-      <Box flexDirection="column">
-        <Box paddingY={1}>
-          <Table columns={templateColumns} rows={templates} selectedIndex={selectedIndex} />
-        </Box>
+      <Box flexDirection="column" paddingTop={1}>
+        <Table columns={templateColumns} rows={templates} selectedIndex={selectedIndex} />
 
         {selectedTemplate ? (
-          <Box
-            flexDirection="column"
-            paddingX={1}
-            paddingY={1}
-            borderStyle="single"
-            borderBottom={false}
-            borderLeft={false}
-            borderRight={false}
-            borderColor="#4B5563"
-          >
-            <Text bold color="#F8FAFC">
-              <Text color="#C47DFF">● </Text>
-              {selectedTemplate.name} ({selectedTemplate.status})
+          <Box flexDirection="column" paddingX={2} marginTop={1}>
+            <Text>
+              <Text color={kippsColors.accent}>● </Text>
+              <Text bold color={kippsColors.text}>
+                {selectedTemplate.name}
+              </Text>{" "}
+              <Text color={kippsColors.muted}>({selectedTemplate.status})</Text>
             </Text>
-            <Text color="gray">{selectedTemplate.body}</Text>
+            <Text color={kippsColors.muted}>{"  "}{selectedTemplate.body}</Text>
           </Box>
         ) : null}
       </Box>
