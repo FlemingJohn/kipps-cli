@@ -1,5 +1,6 @@
-import chalk from "chalk";
 import { duplicateAgent } from "../../kipps-client/kipps-client.js";
+import { kippsColors } from "../../theme.js";
+import { formatResultTable, paintText, writeTableLines } from "../terminal-box.js";
 
 export function runAgentDuplicateCommand(argumentsList: string[], writeLine: (line: string) => void = console.log): void {
   const identifier = argumentsList[0];
@@ -7,5 +8,10 @@ export function runAgentDuplicateCommand(argumentsList: string[], writeLine: (li
     throw new Error("Usage: kipps agent duplicate <id-or-name>");
   }
   const copy = duplicateAgent(identifier);
-  writeLine(chalk.green(`duplicated agent as ${copy.name} (${copy.id})`));
+  const lines = formatResultTable([
+    { field: "action", value: paintText("duplicated agent", kippsColors.success) },
+    { field: "name", value: copy.name },
+    { field: "id", value: copy.id ?? "none" },
+  ]);
+  writeTableLines(lines, writeLine);
 }
