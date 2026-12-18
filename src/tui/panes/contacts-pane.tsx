@@ -2,6 +2,7 @@ import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import { listContacts } from "../../kipps-client/kipps-client.js";
 import type { ContactResource } from "../../resources/contact-schema.js";
+import { getStatusColor, kippsColors } from "../../theme.js";
 import { KeybindingsFooter } from "../components/keybindings-footer.js";
 import { Table, type TableColumn } from "../components/table.js";
 
@@ -10,16 +11,15 @@ export interface ContactsPaneProps {
 }
 
 const contactColumns: Array<TableColumn<ContactResource>> = [
-  { key: "name", title: "NAME", width: 18, getValue: (contact) => contact.name },
-  { key: "phone", title: "PHONE", width: 16, getValue: (contact) => contact.phone },
-  { key: "ticket", title: "TICKET", width: 10, getValue: (contact) => contact.ticketId },
-  { key: "appliance", title: "APPLIANCE", width: 19, getValue: (contact) => contact.applianceType },
+  { key: "name", title: "NAME", getValue: (contact) => contact.name },
+  { key: "phone", title: "PHONE", getValue: (contact) => contact.phone },
+  { key: "city", title: "CITY", getValue: (contact) => contact.city },
+  { key: "ticket", title: "TICKET", getValue: (contact) => contact.ticketId },
   {
     key: "status",
     title: "STATUS",
-    width: 24,
     getValue: (contact) => contact.ticketStatus,
-    getColor: (contact) => (contact.ticketStatus.includes("safety") ? "red" : "green"),
+    getColor: (contact) => getStatusColor(contact.ticketStatus),
   },
 ];
 
@@ -42,28 +42,26 @@ export function ContactsPane({ promptEmpty }: ContactsPaneProps) {
 
   return (
     <Box flexDirection="column" flexGrow={1} justifyContent="space-between">
-      <Box flexDirection="column">
-        <Box paddingY={1}>
-          <Table columns={contactColumns} rows={contacts} selectedIndex={safeIndex} emptyText="No contacts found." />
-        </Box>
+      <Box flexDirection="column" paddingTop={1}>
+        <Table columns={contactColumns} rows={contacts} selectedIndex={safeIndex} emptyText="No contacts found." />
 
         {selectedContact ? (
-          <Box
-            flexDirection="column"
-            paddingX={1}
-            paddingY={1}
-            borderStyle="single"
-            borderBottom={false}
-            borderLeft={false}
-            borderRight={false}
-            borderColor="#4B5563"
-          >
-            <Text bold color="#F8FAFC">
-              <Text color="#C47DFF">● </Text>
-              {selectedContact.name} · {selectedContact.city}
+          <Box flexDirection="column" paddingX={2} marginTop={1}>
+            <Text>
+              <Text color={kippsColors.accent}>● </Text>
+              <Text bold color={kippsColors.text}>
+                {selectedContact.name}
+              </Text>{" "}
+              <Text color={kippsColors.muted}>({selectedContact.applianceType})</Text>
             </Text>
-            <Text color="gray">tags: {selectedContact.tags.join(", ")}</Text>
-            <Text color="#F8FAFC">last message: {selectedContact.lastMessage}</Text>
+            <Text color={kippsColors.muted}>
+              {"  tags          "}
+              <Text color={kippsColors.text}>{selectedContact.tags.join(", ")}</Text>
+            </Text>
+            <Text color={kippsColors.muted}>
+              {"  last message  "}
+              <Text color={kippsColors.text}>{selectedContact.lastMessage}</Text>
+            </Text>
           </Box>
         ) : null}
       </Box>
