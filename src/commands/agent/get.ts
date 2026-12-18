@@ -1,5 +1,5 @@
-import chalk from "chalk";
 import { getAgentByIdentifier } from "../../kipps-client/kipps-client.js";
+import { formatResultTable, paintStatus, writeTableLines } from "../terminal-box.js";
 
 export function runAgentGetCommand(argumentsList: string[], writeLine: (line: string) => void = console.log): void {
   const identifier = argumentsList[0];
@@ -10,12 +10,16 @@ export function runAgentGetCommand(argumentsList: string[], writeLine: (line: st
   if (agent === undefined) {
     throw new Error(`Agent not found: ${identifier}`);
   }
-  writeLine(chalk.bold(agent.name));
-  writeLine(`id: ${agent.id ?? "none"}`);
-  writeLine(`type: ${agent.type}`);
-  writeLine(`model: ${agent.model}`);
-  writeLine(`auto-reply: ${agent.autoReply ? "on" : "off"}`);
-  writeLine(`languages: ${agent.languages.join(", ")}`);
-  writeLine(`functions: ${agent.functions.join(", ")}`);
-  writeLine(`knowledge base: ${agent.knowledgeBaseFiles.join(", ")}`);
+
+  const lines = formatResultTable([
+    { field: "name", value: agent.name },
+    { field: "id", value: agent.id ?? "none" },
+    { field: "type", value: agent.type },
+    { field: "model", value: agent.model },
+    { field: "auto-reply", value: paintStatus(agent.autoReply ? "on" : "off") },
+    { field: "languages", value: agent.languages.join(", ") },
+    { field: "functions", value: agent.functions.join(", ") },
+    { field: "knowledge base", value: agent.knowledgeBaseFiles.join(", ") },
+  ]);
+  writeTableLines(lines, writeLine);
 }
