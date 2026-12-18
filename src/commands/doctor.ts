@@ -1,24 +1,32 @@
-import chalk from "chalk";
 import { listAgents, runDoctorChecks } from "../kipps-client/kipps-client.js";
+import { kippsColors } from "../theme.js";
+import { formatBorderedTable, paintText, writeTableLines } from "./terminal-box.js";
 
 export function runDoctorCommand(writeLine: (line: string) => void = console.log): void {
   const primaryAgent = listAgents()[0];
   const checks = runDoctorChecks();
-  writeLine(`agent ${chalk.bold(primaryAgent?.name ?? "Unknown")}`);
+  writeLine(`${paintText("●", kippsColors.accent)} agent ${paintText(primaryAgent?.name ?? "Unknown", kippsColors.text)}`);
 
-  let problemCount = 0;
-  for (const check of checks) {
-    const paddedLabel = `  ${check.label} `.padEnd(24, ".");
-    const statusText = check.passed ? chalk.green(check.detail) : `${chalk.red("FAIL")}  ${check.detail}`;
-    if (!check.passed) {
-      problemCount += 1;
-    }
-    writeLine(`${paddedLabel} ${statusText}`);
-  }
+  const lines = formatBorderedTable(
+    [
+      { title: "CHECK", getValue: (check) => check.label },
+      {
+        title: "STATUS",
+        getValue: (check) => (check.passed ? paintText("OK", kippsColors.success) : paintText("FAIL", kippsColors.danger)),
+      },
+      {
+        title: "DETAIL",
+        getValue: (check) => (check.passed ? check.detail : paintText(check.detail, kippsColors.warning)),
+      },
+    ],
+    checks,
+  );
+  writeTableLines(lines, writeLine);
 
+  const problemCount = checks.filter((check) => !check.passed).length;
   if (problemCount === 0) {
-    writeLine(chalk.green("0 problems found."));
+    writeLine(paintText("0 problems found.", kippsColors.success));
   } else {
-    writeLine(chalk.yellow(`${problemCount} problem found: enable billing on the Gemini key, or switch the model.`));
+    writeLine(paintText(`${problemCount} problem found: enable billing on the Gemini key, or switch the model.`, kippsColors.warning));
   }
 }
