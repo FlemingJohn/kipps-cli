@@ -1,7 +1,8 @@
-import chalk from "chalk";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { sendMockChatMessage } from "../kipps-client/kipps-client.js";
+import { kippsColors } from "../theme.js";
+import { formatResultTable, paintText, writeTableLines } from "./terminal-box.js";
 
 export async function runChatCommand(argumentsList: string[], writeLine: (line: string) => void = console.log): Promise<void> {
   const messageFlagIndex = argumentsList.indexOf("--message");
@@ -12,14 +13,24 @@ export async function runChatCommand(argumentsList: string[], writeLine: (line: 
 
   if (singleMessage !== undefined) {
     const reply = sendMockChatMessage(agentName, singleMessage);
-    writeLine(chalk.green(`bot > ${reply.text}`));
+    const rows = [
+      { field: "agent", value: paintText(agentName, kippsColors.accent) },
+      { field: "reply", value: paintText(reply.text, kippsColors.text) },
+    ];
     if (reply.traceSummary) {
-      writeLine(chalk.gray(`      ${reply.traceSummary}`));
+      rows.push({ field: "trace", value: paintText(reply.traceSummary, kippsColors.muted) });
     }
+    writeTableLines(formatResultTable(rows), writeLine);
     return;
   }
 
-  writeLine(chalk.cyan(`Chatting with ${agentName}. Type "exit" to quit.`));
+  writeTableLines(
+    formatResultTable([
+      { field: "agent", value: paintText(agentName, kippsColors.accent) },
+      { field: "hint", value: paintText('Type a message or "exit" to quit', kippsColors.muted) },
+    ]),
+    writeLine,
+  );
   const promptReader = createInterface({ input: stdin, output: stdout });
   try {
     while (true) {
@@ -31,9 +42,9 @@ export async function runChatCommand(argumentsList: string[], writeLine: (line: 
         continue;
       }
       const reply = sendMockChatMessage(agentName, userLine);
-      writeLine(chalk.green(`bot > ${reply.text}`));
+      writeLine(paintText(`bot > ${reply.text}`, kippsColors.text));
       if (reply.traceSummary) {
-        writeLine(chalk.gray(`      ${reply.traceSummary}`));
+        writeLine(paintText(`      ${reply.traceSummary}`, kippsColors.muted));
       }
     }
   } finally {
