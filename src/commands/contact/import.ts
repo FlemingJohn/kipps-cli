@@ -1,6 +1,7 @@
-import chalk from "chalk";
 import { readFileSync } from "node:fs";
 import { importContactsFromCsv } from "../../kipps-client/kipps-client.js";
+import { kippsColors } from "../../theme.js";
+import { formatResultTable, paintText, writeTableLines } from "../terminal-box.js";
 
 export function runContactImportCommand(argumentsList: string[], writeLine: (line: string) => void = console.log): void {
   const csvPath = argumentsList[0];
@@ -9,5 +10,10 @@ export function runContactImportCommand(argumentsList: string[], writeLine: (lin
   }
   const csvContent = readFileSync(csvPath, "utf8");
   const importedCount = importContactsFromCsv(csvContent);
-  writeLine(chalk.green(`imported ${importedCount} contacts from ${csvPath}`));
+  const lines = formatResultTable([
+    { field: "action", value: paintText("imported contacts", kippsColors.success) },
+    { field: "count", value: String(importedCount) },
+    { field: "file", value: csvPath },
+  ]);
+  writeTableLines(lines, writeLine);
 }
