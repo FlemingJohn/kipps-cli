@@ -1,4 +1,5 @@
 import { Box, Text } from "ink";
+import { kippsColors } from "../../theme.js";
 
 export type PaneName =
   | "home"
@@ -15,12 +16,13 @@ export type PaneName =
   | "help";
 
 export interface HeaderProps {
+  signedIn: boolean;
   organizationName: string;
   userEmail: string;
   activePane: PaneName;
 }
 
-export function Header({ organizationName, userEmail, activePane }: HeaderProps) {
+export function Header({ signedIn, organizationName, userEmail, activePane }: HeaderProps) {
   return (
     <Box
       justifyContent="space-between"
@@ -29,18 +31,16 @@ export function Header({ organizationName, userEmail, activePane }: HeaderProps)
       borderTop={false}
       borderLeft={false}
       borderRight={false}
-      borderColor="#4B5563"
+      borderColor={kippsColors.border}
     >
       <Box gap={1}>
-        <Text bold color="#F8FAFC">
+        <Text bold color={kippsColors.text}>
           kipps
         </Text>
-        <Text color="#C47DFF">●</Text>
-        <Text color="gray">/{activePane}</Text>
+        <Text color={kippsColors.accent}>●</Text>
+        <Text color={kippsColors.muted}>/{activePane}</Text>
       </Box>
-      <Text color="gray">
-        {organizationName} · {userEmail}
-      </Text>
+      <Text color={kippsColors.muted}>{signedIn ? `${organizationName} · ${userEmail}` : "not signed in"}</Text>
     </Box>
   );
 }
