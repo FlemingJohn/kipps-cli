@@ -1,5 +1,6 @@
-import { Box, useApp, useInput } from "ink";
+import { Box, Text, useApp, useInput } from "ink";
 import { useState } from "react";
+import { kippsColors } from "../theme.js";
 import { applyResourceBundle, type ApplySummary } from "../engine/apply.js";
 import { diffResourceBundle, type ResourceChange } from "../engine/diff.js";
 import { loadResourceFolder } from "../engine/load-resources.js";
@@ -7,6 +8,8 @@ import {
   getAccountSummary,
   getAgentByIdentifier,
   getInitialChatTurns,
+  isSignedIn,
+  listAgents,
   sendMockChatMessage,
   signInWithEmail,
   signOutSession,
@@ -14,7 +17,7 @@ import {
   type ChatTurn,
 } from "../kipps-client/kipps-client.js";
 import { Header, type PaneName } from "./components/header.js";
-import { SlashPrompt } from "./components/slash-prompt.js";
+import { SlashPrompt, type LoginStep } from "./components/slash-prompt.js";
 import { useTerminalSize } from "./hooks/use-terminal-size.js";
 import { AccountPane } from "./panes/account-pane.js";
 import { AgentsPane } from "./panes/agents-pane.js";
@@ -32,6 +35,7 @@ import { TracesPane } from "./panes/traces-pane.js";
 export interface AppProps {
   initialPane?: PaneName;
   streamTraces?: boolean;
+  onClearScreen?: () => void;
 }
 
 const fallbackDiffChanges: ResourceChange[] = [
@@ -58,33 +62,100 @@ const fallbackApplyItems: AppliedResourceLine[] = [
   { kind: "campaign", name: "repairo-save-contact-fields", detail: "running" },
 ];
 
-export function App({ initialPane = "home", streamTraces = true }: AppProps) {
+const protectedPanes: PaneName[] = ["agents", "campaigns", "contacts", "traces", "chat", "templates", "doctor", "diff", "apply"];
+
+export function App({ initialPane = "home", streamTraces = true, onClearScreen }: AppProps) {
   const { exit } = useApp();
-  const terminalSize = useTerminalSize();
-  const [activePane, setActivePane] = useState<PaneName>(initialPane);
-  const [activeAgentName, setActiveAgentName] = useState("Repairo Service Agent");
+  const terminalSize = useTerminalSize(onClearScreen);
+  const signedInNow = isSignedIn();
+  const startingPane: PaneName = protectedPanes.includes(initialPane) && !signedInNow ? "account" : initialPane;
+
+  const [activePane, setActivePane] = useState<PaneName>(startingPane);
+  const [activeAgentName, setActiveAgentName] = useState(() =>
+    signedInNow ? (listAgents()[0]?.name ?? "Repairo Service Agent") : "",
+  );
   const [promptValue, setPromptValue] = useState("");
-  const [statusMessage, setStatusMessage] = useState<string | undefined>(undefined);
-  const [chatTurns, setChatTurns] = useState<ChatTurn[]>(() => getInitialChatTurns());
+  const [loginStep, setLoginStep] = useState<LoginStep>("none");
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [statusMessage, setStatusMessage] = useState<string | undefined>(() =>
+    protectedPanes.includes(initialPane) && !signedInNow
+      ? "Not signed in. Run /login to connect your organization."
+      : undefined,
+  );
+  const [chatTurns, setChatTurns] = useState<ChatTurn[]>(() =>
+    signedInNow ? getInitialChatTurns() : [],
+  );
   const [diffChanges, setDiffChanges] = useState<ResourceChange[]>(fallbackDiffChanges);
   const [diffSource, setDiffSource] = useState("examples/repairo");
   const [applySummary, setApplySummary] = useState<ApplySummary>(fallbackApplySummary);
   const [applyItems, setApplyItems] = useState<AppliedResourceLine[]>(fallbackApplyItems);
   const [applySource, setApplySource] = useState("examples/repairo");
-  const [_accountVersion, setAccountVersion] = useState(0);
 
   const account = getAccountSummary();
-  const activeAgent = getAgentByIdentifier(activeAgentName);
-  const activeAgentModel = activeAgent?.model ?? "gemini-3.6-flash";
-  const promptEmpty = promptValue.length === 0;
+  const authenticated = isSignedIn();
+  const activeAgent = authenticated && activeAgentName.length > 0 ? getAgentByIdentifier(activeAgentName) : undefined;
+  const activeAgentModel = activeAgent?.model ?? "";
+  const promptEmpty = promptValue.length === 0 && loginStep === "none";
 
   useInput((_input, key) => {
-    if (key.escape && promptValue.length > 0) {
-      setPromptValue("");
+    if (key.escape) {
+      if (loginStep !== "none") {
+        setLoginStep("none");
+        setPendingEmail("");
+        setPromptValue("");
+        setStatusMessage("Login cancelled.");
+        return;
+      }
+      if (promptValue.length > 0) {
+        setPromptValue("");
+      }
     }
   });
 
+  function requireAuthGate(): boolean {
+    if (isSignedIn()) {
+      return true;
+    }
+    setActivePane("account");
+    setStatusMessage("Not signed in. Run /login to authenticate your organization.");
+    return false;
+  }
+
+  function completeLogin(email: string, password: string): void {
+    const session = signInWithEmail(email, password);
+    const orgAgents = listAgents();
+    const defaultAgent = orgAgents[0]?.name ?? "Repairo Service Agent";
+    setActiveAgentName(defaultAgent);
+    setChatTurns(getInitialChatTurns());
+    setLoginStep("none");
+    setPendingEmail("");
+    setActivePane("agents");
+    setStatusMessage(`Signed in as ${session.email} (${session.organizationName}) · ${orgAgents.length} agents loaded.`);
+  }
+
+  function handleLoginInputSubmit(submittedValue: string): void {
+    const trimmed = submittedValue.trim();
+    if (loginStep === "email") {
+      const chosenEmail = trimmed.length > 0 ? trimmed : "you@repairo.in";
+      setPendingEmail(chosenEmail);
+      setLoginStep("password");
+      setStatusMessage(`Signing in as ${chosenEmail}. Enter password.`);
+      return;
+    }
+
+    if (loginStep === "password") {
+      if (trimmed.length === 0) {
+        setStatusMessage("Password cannot be empty. Enter password or press Esc.");
+        return;
+      }
+      completeLogin(pendingEmail, trimmed);
+    }
+  }
+
   function computeDiffView(): void {
+    if (!requireAuthGate()) {
+      return;
+    }
     try {
       const bundle = loadResourceFolder("examples/repairo");
       setDiffChanges(diffResourceBundle(bundle));
@@ -97,6 +168,9 @@ export function App({ initialPane = "home", streamTraces = true }: AppProps) {
   }
 
   function computeApplyView(): void {
+    if (!requireAuthGate()) {
+      return;
+    }
     try {
       const bundle = loadResourceFolder("examples/repairo");
       const summary = applyResourceBundle(bundle);
@@ -125,7 +199,10 @@ export function App({ initialPane = "home", streamTraces = true }: AppProps) {
   }
 
   function runSlashCommand(commandText: string): void {
-    const command = commandText.trim().toLowerCase();
+    const parts = commandText.trim().split(" ").filter((part) => part.length > 0);
+    const command = (parts[0] ?? "").toLowerCase();
+    const firstArgument = parts[1] ?? "";
+    const secondArgument = parts[2] ?? "";
     setStatusMessage(undefined);
 
     if (command === "/home") {
@@ -136,6 +213,44 @@ export function App({ initialPane = "home", streamTraces = true }: AppProps) {
       setActivePane("help");
       return;
     }
+    if (command === "/whoami") {
+      setActivePane("account");
+      return;
+    }
+    if (command === "/login") {
+      if (firstArgument.length > 0 && secondArgument.length > 0) {
+        completeLogin(firstArgument, secondArgument);
+        return;
+      }
+      if (firstArgument.length > 0) {
+        setPendingEmail(firstArgument);
+        setLoginStep("password");
+        setActivePane("account");
+        setStatusMessage(`Signing in as ${firstArgument}. Enter password.`);
+        return;
+      }
+      setLoginStep("email");
+      setActivePane("account");
+      setStatusMessage("Enter your Kipps email (or press Enter for you@repairo.in).");
+      return;
+    }
+    if (command === "/logout") {
+      signOutSession();
+      setActiveAgentName("");
+      setChatTurns([]);
+      setActivePane("home");
+      setStatusMessage("Signed out.");
+      return;
+    }
+    if (command === "/quit" || command === "/exit") {
+      exit();
+      return;
+    }
+
+    if (!requireAuthGate()) {
+      return;
+    }
+
     if (command === "/agents") {
       setActivePane("agents");
       return;
@@ -164,24 +279,6 @@ export function App({ initialPane = "home", streamTraces = true }: AppProps) {
       setActivePane("doctor");
       return;
     }
-    if (command === "/whoami") {
-      setActivePane("account");
-      return;
-    }
-    if (command === "/login") {
-      signInWithEmail("you@repairo.in", "mock-password");
-      setAccountVersion((previous) => previous + 1);
-      setActivePane("account");
-      setStatusMessage("Signed in as you@repairo.in (org: Repairo).");
-      return;
-    }
-    if (command === "/logout") {
-      signOutSession();
-      setAccountVersion((previous) => previous + 1);
-      setActivePane("account");
-      setStatusMessage("Signed out of mock session.");
-      return;
-    }
     if (command === "/clear") {
       setChatTurns([]);
       setActivePane("chat");
@@ -202,15 +299,14 @@ export function App({ initialPane = "home", streamTraces = true }: AppProps) {
       computeApplyView();
       return;
     }
-    if (command === "/quit" || command === "/exit") {
-      exit();
-      return;
-    }
 
     setStatusMessage(`Unknown command: ${command}. Type / to see available commands.`);
   }
 
   function handleSendChatMessage(messageText: string): void {
+    if (!requireAuthGate()) {
+      return;
+    }
     const customerTurn: ChatTurn = {
       id: `turn-customer-${Date.now()}`,
       sender: "customer",
@@ -226,42 +322,76 @@ export function App({ initialPane = "home", streamTraces = true }: AppProps) {
     setActivePane("chat");
   }
 
+  const windowTooSmall = terminalSize.columns < 45 || terminalSize.rows < 14;
+  const frameHeight = Math.max(8, terminalSize.rows - 1);
+
+  if (windowTooSmall) {
+    return (
+      <Box
+        width={terminalSize.columns}
+        height={frameHeight}
+        flexDirection="column"
+        justifyContent="center"
+        alignItems="center"
+        borderStyle="round"
+        borderColor={kippsColors.border}
+      >
+        <Text color={kippsColors.accent}>kipps ●</Text>
+        <Text color={kippsColors.muted}>
+          Window too small ({terminalSize.columns}x{terminalSize.rows}) — zoom out slightly
+        </Text>
+      </Box>
+    );
+  }
+
   return (
-    <Box width={terminalSize.columns} height={terminalSize.rows} flexDirection="column">
+    <Box
+      width={terminalSize.columns}
+      height={frameHeight}
+      flexDirection="column"
+      borderStyle="round"
+      borderColor={kippsColors.border}
+    >
       <Header
-        organizationName={account.organizationName || "Offline"}
-        userEmail={account.email || "not signed in"}
+        signedIn={authenticated}
+        organizationName={account.organizationName}
+        userEmail={account.email}
         activePane={activePane}
       />
 
       <Box flexDirection="column" flexGrow={1}>
         {activePane === "home" ? (
           <HomePane
-            terminalWidth={terminalSize.columns}
-            organizationName={account.organizationName || "Offline"}
-            userEmail={account.email || "not signed in"}
+            terminalWidth={Math.max(40, terminalSize.columns - 2)}
+            signedIn={authenticated}
+            organizationName={account.organizationName}
+            userEmail={account.email}
             activeAgentName={activeAgentName}
             activeAgentModel={activeAgentModel}
             statusMessage={statusMessage}
           />
         ) : null}
-        {activePane === "agents" ? (
+        {activePane === "agents" && authenticated ? (
           <AgentsPane
             promptEmpty={promptEmpty}
             onSelectAgentForChat={handleSelectAgent}
             statusMessage={statusMessage}
           />
         ) : null}
-        {activePane === "campaigns" ? <CampaignsPane promptEmpty={promptEmpty} /> : null}
-        {activePane === "contacts" ? <ContactsPane promptEmpty={promptEmpty} /> : null}
-        {activePane === "traces" ? <TracesPane streamEnabled={streamTraces} promptEmpty={promptEmpty} /> : null}
-        {activePane === "chat" ? <ChatPane agentName={activeAgentName} turns={chatTurns} /> : null}
-        {activePane === "templates" ? (
+        {activePane === "campaigns" && authenticated ? <CampaignsPane promptEmpty={promptEmpty} /> : null}
+        {activePane === "contacts" && authenticated ? <ContactsPane promptEmpty={promptEmpty} /> : null}
+        {activePane === "traces" && authenticated ? (
+          <TracesPane streamEnabled={streamTraces} promptEmpty={promptEmpty} />
+        ) : null}
+        {activePane === "chat" && authenticated ? <ChatPane agentName={activeAgentName} turns={chatTurns} /> : null}
+        {activePane === "templates" && authenticated ? (
           <TemplatesPane promptEmpty={promptEmpty} statusMessage={statusMessage} />
         ) : null}
-        {activePane === "doctor" ? <DoctorPane /> : null}
-        {activePane === "diff" ? <DiffPane changes={diffChanges} sourceLabel={diffSource} /> : null}
-        {activePane === "apply" ? (
+        {activePane === "doctor" && authenticated ? <DoctorPane /> : null}
+        {activePane === "diff" && authenticated ? (
+          <DiffPane changes={diffChanges} sourceLabel={diffSource} />
+        ) : null}
+        {activePane === "apply" && authenticated ? (
           <ApplyPane summary={applySummary} items={applyItems} sourceLabel={applySource} />
         ) : null}
         {activePane === "account" ? <AccountPane session={account} statusMessage={statusMessage} /> : null}
@@ -273,6 +403,9 @@ export function App({ initialPane = "home", streamTraces = true }: AppProps) {
         onChange={setPromptValue}
         onRunCommand={runSlashCommand}
         onSendMessage={handleSendChatMessage}
+        onLoginInputSubmit={handleLoginInputSubmit}
+        loginStep={loginStep}
+        signedIn={authenticated}
         activeAgentName={activeAgentName}
         activeAgentModel={activeAgentModel}
         focused={true}
