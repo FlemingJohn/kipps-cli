@@ -24,8 +24,21 @@ export async function runUiCommand(argumentsList: string[]): Promise<void> {
   const initialPane = requestedPane && validPanes.includes(requestedPane) ? requestedPane : "home";
 
   stdout.write("\x1B[?1049h\x1B[2J\x1B[H");
+  let clearInkFrame: (() => void) | undefined;
+
+  const instance = render(
+    createElement(App, {
+      initialPane,
+      onClearScreen: () => {
+        if (clearInkFrame) {
+          clearInkFrame();
+        }
+      },
+    }),
+  );
+  clearInkFrame = () => instance.clear();
+
   try {
-    const instance = render(createElement(App, { initialPane }));
     await instance.waitUntilExit();
   } finally {
     stdout.write("\x1B[?1049l");
