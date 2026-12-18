@@ -2,6 +2,7 @@ import { Box, Text, useInput } from "ink";
 import { useState } from "react";
 import { listFunctions } from "../../kipps-client/kipps-client.js";
 import type { AgentResource } from "../../resources/agent-schema.js";
+import { getStatusColor, kippsColors } from "../../theme.js";
 import { KeybindingsFooter } from "../components/keybindings-footer.js";
 import { Table, type TableColumn } from "../components/table.js";
 import { useAgents } from "../hooks/use-agents.js";
@@ -13,20 +14,18 @@ export interface AgentsPaneProps {
 }
 
 const agentColumns: Array<TableColumn<AgentResource>> = [
-  { key: "name", title: "NAME", width: 25, getValue: (agent) => agent.name },
-  { key: "type", title: "TYPE", width: 11, getValue: (agent) => agent.type },
-  { key: "model", title: "MODEL", width: 18, getValue: (agent) => agent.model },
+  { key: "name", title: "NAME", getValue: (agent) => agent.name },
+  { key: "type", title: "TYPE", getValue: (agent) => agent.type },
+  { key: "model", title: "MODEL", getValue: (agent) => agent.model },
   {
     key: "autoReply",
     title: "AUTO-REPLY",
-    width: 13,
     getValue: (agent) => (agent.autoReply ? "on" : "off"),
-    getColor: (agent) => (agent.autoReply ? "green" : "yellow"),
+    getColor: (agent) => getStatusColor(agent.autoReply ? "on" : "off"),
   },
   {
     key: "functions",
     title: "FUNCTIONS",
-    width: 10,
     getValue: (agent) => String(agent.functions.length),
   },
 ];
@@ -56,42 +55,39 @@ export function AgentsPane({ promptEmpty, onSelectAgentForChat, statusMessage }:
 
   return (
     <Box flexDirection="column" flexGrow={1} justifyContent="space-between">
-      <Box flexDirection="column">
-        <Box paddingY={1}>
-          <Table columns={agentColumns} rows={agents} selectedIndex={selectedIndex} emptyText="No agents found." />
-        </Box>
+      <Box flexDirection="column" paddingTop={1}>
+        <Table columns={agentColumns} rows={agents} selectedIndex={selectedIndex} emptyText="No agents found." />
 
-        <Box
-          flexDirection="column"
-          paddingX={1}
-          paddingY={1}
-          borderStyle="single"
-          borderBottom={false}
-          borderLeft={false}
-          borderRight={false}
-          borderColor="#4B5563"
-        >
-          {selectedAgent ? (
-            <>
-              <Text bold color="#F8FAFC">
-                <Text color="#C47DFF">● </Text>
+        {selectedAgent ? (
+          <Box flexDirection="column" paddingX={2} marginTop={1}>
+            <Text color={kippsColors.muted}>
+              <Text color={kippsColors.accent}>● </Text>
+              <Text bold color={kippsColors.text}>
                 {selectedAgent.name}
               </Text>
-              <Text color="gray">
-                knowledge base: {selectedAgent.knowledgeBaseFiles.join(", ")} · languages:{" "}
-                {selectedAgent.languages.join(", ")}
-              </Text>
-              <Text color="gray">functions: {selectedAgent.functions.join(" · ")}</Text>
-              {primaryFunction ? (
-                <Text color="gray">
-                  endpoint: {primaryFunction.method} {primaryFunction.url}
+            </Text>
+            <Text color={kippsColors.muted}>
+              {"  knowledge base  "}
+              <Text color={kippsColors.text}>{selectedAgent.knowledgeBaseFiles.join(", ")}</Text>
+            </Text>
+            <Text color={kippsColors.muted}>
+              {"  languages       "}
+              <Text color={kippsColors.text}>{selectedAgent.languages.join(", ")}</Text>
+            </Text>
+            <Text color={kippsColors.muted}>
+              {"  functions       "}
+              <Text color={kippsColors.text}>{selectedAgent.functions.join(", ")}</Text>
+            </Text>
+            {primaryFunction ? (
+              <Text color={kippsColors.muted}>
+                {"  endpoint        "}
+                <Text color={kippsColors.text}>
+                  {primaryFunction.method} {primaryFunction.url}
                 </Text>
-              ) : null}
-            </>
-          ) : (
-            <Text color="gray">Select an agent to inspect details.</Text>
-          )}
-        </Box>
+              </Text>
+            ) : null}
+          </Box>
+        ) : null}
       </Box>
 
       <KeybindingsFooter
