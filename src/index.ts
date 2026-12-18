@@ -1,4 +1,6 @@
 import { argv, exit } from "node:process";
+import { formatBorderedTable, paintText, writeTableLines } from "./commands/terminal-box.js";
+import { kippsColors } from "./theme.js";
 import { runAgentApplyCommand } from "./commands/agent/apply.js";
 import { runAgentDuplicateCommand } from "./commands/agent/duplicate.js";
 import { runAgentGetCommand } from "./commands/agent/get.js";
@@ -24,22 +26,30 @@ import { runUiCommand } from "./commands/ui.js";
 import { runWhoamiCommand } from "./commands/whoami.js";
 
 function printHelp(writeLine: (line: string) => void = console.log): void {
-  writeLine("kipps - CLI and terminal UI for Kipps.AI agents (mock mode)");
-  writeLine("");
-  writeLine("Commands:");
-  writeLine("  ui [pane]                open the interactive terminal UI");
-  writeLine("  login                    sign in with email and password");
-  writeLine("  logout                   clear the active session");
-  writeLine("  whoami                   show active user and organization");
-  writeLine("  doctor                   check auto-reply, model key, quota, and WhatsApp");
-  writeLine("  diff [folder]            show changes compared to a resource folder");
-  writeLine("  apply [folder]           apply a resource folder");
-  writeLine("  chat [agent]             chat with an agent in the terminal");
-  writeLine("  agent list|get|apply|duplicate");
-  writeLine("  campaign list|apply|start|workflow-check");
-  writeLine("  contact list|import|export");
-  writeLine("  template list|apply|sync");
-  writeLine("  trace tail [filter]");
+  writeLine(`${paintText("kipps", kippsColors.text)} ${paintText("●", kippsColors.accent)} CLI and terminal UI for Kipps.AI agents`);
+
+  const commandRows = [
+    { command: "ui [pane]", description: "Open the interactive terminal UI" },
+    { command: "login / logout", description: "Sign in or clear the active session" },
+    { command: "whoami", description: "Show active user and organization" },
+    { command: "doctor", description: "Check auto-reply, model key, quota, WhatsApp" },
+    { command: "diff / apply", description: "Preview or apply a resource folder" },
+    { command: "chat [agent]", description: "Chat with an agent in the terminal" },
+    { command: "agent <action>", description: "list · get · apply · duplicate" },
+    { command: "campaign <action>", description: "list · apply · start · workflow-check" },
+    { command: "contact <action>", description: "list · import · export" },
+    { command: "template <action>", description: "list · apply · sync" },
+    { command: "trace tail [filter]", description: "Stream agent steps and tool calls" },
+  ];
+
+  const lines = formatBorderedTable(
+    [
+      { title: "COMMAND", getValue: (row) => paintText(row.command, kippsColors.text) },
+      { title: "DESCRIPTION", getValue: (row) => paintText(row.description, kippsColors.muted) },
+    ],
+    commandRows,
+  );
+  writeTableLines(lines, writeLine);
 }
 
 export async function runCli(rawArguments: string[], writeLine: (line: string) => void = console.log): Promise<void> {
