@@ -1,59 +1,52 @@
 import { Box, Text } from "ink";
-import { slashCommands } from "../components/slash-prompt.js";
+import { kippsColors } from "../../theme.js";
 import { KeybindingsFooter } from "../components/keybindings-footer.js";
+import { Table, type TableColumn } from "../components/table.js";
+
+interface HelpRow {
+  command: string;
+  description: string;
+}
+
+const helpRows: HelpRow[] = [
+  { command: "/home · /help", description: "Welcome screen or this command reference" },
+  { command: "/login · /logout · /whoami", description: "Authenticate or inspect your active org" },
+  { command: "/agents · /campaigns · /contacts", description: "Browse org agents, workflows, and tickets" },
+  { command: "/templates · /sync", description: "View WhatsApp templates and sync with Meta" },
+  { command: "/chat · /traces · /clear", description: "Talk to active agent and inspect tool calls" },
+  { command: "/doctor · /diff · /apply", description: "Health check, diff, and apply YAML files" },
+  { command: "/quit", description: "Exit kipps" },
+];
+
+const helpColumns: Array<TableColumn<HelpRow>> = [
+  { key: "command", title: "SLASH COMMANDS", getValue: (row) => row.command, getColor: () => kippsColors.accent },
+  { key: "description", title: "DESCRIPTION", getValue: (row) => row.description, getColor: () => kippsColors.muted },
+];
 
 export function HelpPane() {
-  const halfLength = Math.ceil(slashCommands.length / 2);
-  const leftColumn = slashCommands.slice(0, halfLength);
-  const rightColumn = slashCommands.slice(halfLength);
-
   return (
     <Box flexDirection="column" flexGrow={1} justifyContent="space-between">
-      <Box flexDirection="column" paddingX={1} paddingY={1}>
-        <Text bold color="#F8FAFC">
-          <Text color="#C47DFF">● </Text>
-          Help & Command Reference
-        </Text>
-
-        <Box flexDirection="row" gap={2} marginTop={1}>
-          <Box flexDirection="column" width={46}>
-            {leftColumn.map((command) => (
-              <Box key={command.name}>
-                <Text color="#C47DFF">{command.name.padEnd(12, " ")}</Text>
-                <Text color="gray">{command.description}</Text>
-              </Box>
-            ))}
-          </Box>
-          <Box flexDirection="column" width={46}>
-            {rightColumn.map((command) => (
-              <Box key={command.name}>
-                <Text color="#C47DFF">{command.name.padEnd(12, " ")}</Text>
-                <Text color="gray">{command.description}</Text>
-              </Box>
-            ))}
-          </Box>
+      <Box flexDirection="column" paddingTop={1}>
+        <Box paddingX={2}>
+          <Text bold color={kippsColors.text}>
+            <Text color={kippsColors.accent}>● </Text>
+            Help & Command Reference
+          </Text>
         </Box>
 
-        <Box
-          flexDirection="column"
-          marginTop={1}
-          paddingTop={1}
-          borderStyle="single"
-          borderBottom={false}
-          borderLeft={false}
-          borderRight={false}
-          borderColor="#4B5563"
-        >
-          <Text bold color="#F8FAFC">
+        <Table columns={helpColumns} rows={helpRows} selectable={false} />
+
+        <Box flexDirection="column" paddingX={2} marginTop={1}>
+          <Text bold color={kippsColors.text}>
             Terminal CLI Commands
           </Text>
-          <Text color="gray">
+          <Text color={kippsColors.muted}>
             kipps ui · login · logout · whoami · doctor · diff · apply · chat
           </Text>
-          <Text color="gray">
+          <Text color={kippsColors.muted}>
             kipps agent list|get|apply|duplicate · campaign list|apply|start|workflow-check
           </Text>
-          <Text color="gray">
+          <Text color={kippsColors.muted}>
             kipps contact list|import|export · template list|apply|sync · trace tail
           </Text>
         </Box>
