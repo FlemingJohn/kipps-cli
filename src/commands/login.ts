@@ -1,7 +1,8 @@
-import chalk from "chalk";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { signInWithEmail } from "../kipps-client/kipps-client.js";
+import { kippsColors } from "../theme.js";
+import { formatResultTable, paintText, writeTableLines } from "./terminal-box.js";
 
 export async function runLoginCommand(argumentsList: string[], writeLine: (line: string) => void = console.log): Promise<void> {
   const emailFlagIndex = argumentsList.indexOf("--email");
@@ -25,5 +26,10 @@ export async function runLoginCommand(argumentsList: string[], writeLine: (line:
   }
 
   const session = signInWithEmail(email, password);
-  writeLine(chalk.green(`Signed in as ${session.email} (org: ${session.organizationName})`));
+  const lines = formatResultTable([
+    { field: "status", value: paintText("Signed in", kippsColors.success) },
+    { field: "email", value: paintText(session.email, kippsColors.text) },
+    { field: "organization", value: paintText(session.organizationName, kippsColors.accent) },
+  ]);
+  writeTableLines(lines, writeLine);
 }
