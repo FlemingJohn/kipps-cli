@@ -6,7 +6,7 @@ export interface TerminalSize {
   rows: number;
 }
 
-export function useTerminalSize(): TerminalSize {
+export function useTerminalSize(onBeforeResizeRender?: () => void): TerminalSize {
   const { stdout } = useStdout();
   const [size, setSize] = useState<TerminalSize>({
     columns: stdout.columns ?? 100,
@@ -14,18 +14,31 @@ export function useTerminalSize(): TerminalSize {
   });
 
   useEffect(() => {
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+
     function handleResize(): void {
-      const nextColumns = stdout.columns ?? 100;
-      const nextRows = stdout.rows ?? 30;
-      stdout.write("\x1B[2J\x1B[H");
-      setSize({ columns: nextColumns, rows: nextRows });
+      if (resizeTimer !== undefined) {
+        clearTimeout(resizeTimer);
+      }
+      resizeTimer = setTimeout(() => {
+        const nextColumns = stdout.columns ?? 100;
+        const nextRows = stdout.rows ?? 30;
+        if (onBeforeResizeRender) {
+          onBeforeResizeRender();
+        }
+        stdout.write("\x1B[2J\x1B[H");
+        setSize({ columns: nextColumns, rows: nextRows });
+      }, 80);
     }
 
     stdout.on("resize", handleResize);
     return () => {
+      if (resizeTimer !== undefined) {
+        clearTimeout(resizeTimer);
+      }
       stdout.off("resize", handleResize);
     };
-  }, [stdout]);
+  }, [stdout, onBeforeResizeRender]);
 
   return size;
 }
