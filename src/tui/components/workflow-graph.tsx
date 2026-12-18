@@ -1,5 +1,6 @@
 import { Box, Text } from "ink";
 import type { CampaignResource, WorkflowNode } from "../../resources/campaign-schema.js";
+import { kippsColors } from "../../theme.js";
 
 export interface WorkflowGraphProps {
   campaign: CampaignResource;
@@ -16,7 +17,7 @@ export function WorkflowGraph({ campaign }: WorkflowGraphProps) {
   const nodeLookup = new Map(campaign.nodes.map((node) => [node.id, node]));
   const triggerNode = campaign.nodes.find((node) => node.kind === "trigger") ?? campaign.nodes[0];
   if (triggerNode === undefined) {
-    return <Text color="gray">Empty workflow.</Text>;
+    return <Text color={kippsColors.muted}>Empty workflow.</Text>;
   }
 
   const firstEdge = campaign.edges.find((edge) => edge.from === triggerNode.id);
@@ -27,21 +28,21 @@ export function WorkflowGraph({ campaign }: WorkflowGraphProps) {
   const branchPadding = " ".repeat(Math.max(0, leftText.length));
 
   return (
-    <Box flexDirection="column" paddingX={1} paddingY={1}>
+    <Box flexDirection="column" paddingX={1} paddingY={0}>
       <Box>
-        <Text color="cyan">{formatNodeShape(triggerNode)}</Text>
+        <Text color={kippsColors.accent}>{formatNodeShape(triggerNode)}</Text>
         {middleNode ? (
           <>
-            <Text color="gray"> ──▶ </Text>
-            <Text bold color="yellow">
+            <Text color={kippsColors.muted}> ──▶ </Text>
+            <Text bold color={kippsColors.warning}>
               {formatNodeShape(middleNode)}
             </Text>
           </>
         ) : null}
         {branchEdges[0] ? (
           <>
-            <Text color="green"> ──{String(branchEdges[0].condition ?? "next")}──▶ </Text>
-            <Text color="white">
+            <Text color={kippsColors.success}> ──{String(branchEdges[0].condition ?? "next")}──▶ </Text>
+            <Text color={kippsColors.text}>
               {nodeLookup.get(branchEdges[0].to) ? formatNodeShape(nodeLookup.get(branchEdges[0].to)!) : branchEdges[0].to}
             </Text>
           </>
@@ -51,10 +52,10 @@ export function WorkflowGraph({ campaign }: WorkflowGraphProps) {
         const targetNode = nodeLookup.get(edge.to);
         return (
           <Box key={`${edge.from}-${edge.to}`}>
-            <Text color="gray">{branchPadding} └─</Text>
-            <Text color="red">{String(edge.condition ?? "else")}</Text>
-            <Text color="gray">─▶ </Text>
-            <Text color="white">{targetNode ? formatNodeShape(targetNode) : edge.to}</Text>
+            <Text color={kippsColors.muted}>{branchPadding} └─</Text>
+            <Text color={kippsColors.danger}>{String(edge.condition ?? "else")}</Text>
+            <Text color={kippsColors.muted}>─▶ </Text>
+            <Text color={kippsColors.text}>{targetNode ? formatNodeShape(targetNode) : edge.to}</Text>
           </Box>
         );
       })}
