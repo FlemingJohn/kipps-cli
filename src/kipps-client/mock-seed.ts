@@ -64,6 +64,28 @@ export const initialAgents: AgentResource[] = [
     knowledgeBaseFiles: ["safety-checklist.md", "error-codes.md"],
     functions: ["report_issue", "submit_rating"],
   },
+  {
+    id: "agent-warranty-desk",
+    name: "Warranty Escalation Bot",
+    type: "whatsapp",
+    model: "gemini-3.7-flash",
+    autoReply: true,
+    languages: ["en", "hi", "mr"],
+    instructions: "Verify repeat faults within 30 days and assign zero-cost warranty revisits.",
+    knowledgeBaseFiles: ["warranty-policy.md"],
+    functions: ["report_issue", "confirm_visit_booking"],
+  },
+  {
+    id: "agent-amc-renewal",
+    name: "AMC Renewal Assistant",
+    type: "whatsapp",
+    model: "gemini-3.6-flash",
+    autoReply: false,
+    languages: ["en", "hi"],
+    instructions: "Follow up after repair completion to offer annual appliance care plans.",
+    knowledgeBaseFiles: ["amc-plans.md"],
+    functions: ["submit_rating"],
+  },
 ];
 
 export const initialFunctions: AgentFunctionResource[] = [
@@ -89,8 +111,8 @@ export const initialCampaigns: CampaignResource[] = [
     uuid: "camp-repairo-save-contact-fields",
     name: "repairo-save-contact-fields",
     status: "running",
-    leadsToday: 7,
-    savedCount: 7,
+    leadsToday: 14,
+    savedCount: 14,
     errorCount: 0,
     nodes: [
       { id: "trigger", kind: "trigger", label: "API/Webhook" },
@@ -115,6 +137,44 @@ export const initialCampaigns: CampaignResource[] = [
       { id: "trigger", kind: "trigger", label: "Visit Booked" },
       { id: "router", kind: "router", label: "Router: slot is morning" },
       { id: "save", kind: "action", label: "send whatsapp reminder" },
+      { id: "end", kind: "end", label: "end" },
+    ],
+    edges: [
+      { from: "trigger", to: "router" },
+      { from: "router", to: "save", condition: "true" },
+      { from: "router", to: "end", condition: "false" },
+    ],
+  },
+  {
+    uuid: "camp-feedback-followup",
+    name: "repairo-feedback-followup",
+    status: "running",
+    leadsToday: 9,
+    savedCount: 9,
+    errorCount: 0,
+    nodes: [
+      { id: "trigger", kind: "trigger", label: "Repair Closed" },
+      { id: "router", kind: "router", label: "Router: rating <= 2" },
+      { id: "save", kind: "action", label: "alert service manager" },
+      { id: "end", kind: "end", label: "send thank you" },
+    ],
+    edges: [
+      { from: "trigger", to: "router" },
+      { from: "router", to: "save", condition: "true" },
+      { from: "router", to: "end", condition: "false" },
+    ],
+  },
+  {
+    uuid: "camp-warranty-expiry",
+    name: "repairo-warranty-expiry",
+    status: "stopped",
+    leadsToday: 0,
+    savedCount: 0,
+    errorCount: 0,
+    nodes: [
+      { id: "trigger", kind: "trigger", label: "Warranty Expiring" },
+      { id: "router", kind: "router", label: "Router: repeat_fault is false" },
+      { id: "save", kind: "action", label: "offer AMC renewal" },
       { id: "end", kind: "end", label: "end" },
     ],
     edges: [
@@ -176,6 +236,26 @@ export const initialContacts: ContactResource[] = [
     tags: ["ro", "filter-alert"],
     lastMessage: "Red blinking indicator after power cut",
   },
+  {
+    phone: "+919880556677",
+    name: "Ananya Iyer",
+    city: "Hyderabad",
+    applianceType: "Dishwasher",
+    ticketId: "RP-1048",
+    ticketStatus: "visit_booked",
+    tags: ["dishwasher", "repeat-fault"],
+    lastMessage: "Drain pump error E15 returned after 12 days",
+  },
+  {
+    phone: "+919822334455",
+    name: "Kabir Verma",
+    city: "Mumbai",
+    applianceType: "Smart TV",
+    ticketId: "RP-1049",
+    ticketStatus: "completed",
+    tags: ["tv", "paid-visit"],
+    lastMessage: "Backlight replaced, payment link paid",
+  },
 ];
 
 export const initialTemplates: TemplateResource[] = [
@@ -199,6 +279,20 @@ export const initialTemplates: TemplateResource[] = [
     language: "en",
     status: "approved",
     body: "Urgent safety alert for ticket {{1}}. Unplug the appliance immediately; our team is calling you.",
+  },
+  {
+    name: "warranty_check_passed",
+    category: "UTILITY",
+    language: "en",
+    status: "approved",
+    body: "Good news {{1}} — ticket {{2}} is covered under warranty. Free visit confirmed for {{3}}.",
+  },
+  {
+    name: "payment_received",
+    category: "UTILITY",
+    language: "en",
+    status: "pending",
+    body: "Payment of Rs. {{1}} received for ticket {{2}}. Thank you for choosing Repairo.",
   },
   {
     name: "amc_renewal_offer",
@@ -250,6 +344,36 @@ export const initialTraces: TraceEntry[] = [
     status: "escalated",
     payload: { ticketId: "RP-1045", ratingScore: 1, problemReturned: true },
   },
+  {
+    id: "trace-5",
+    timestamp: "14:08:11",
+    functionName: "report_issue",
+    stepName: "check_warranty",
+    summary: "in_warranty 11 months",
+    durationMilliseconds: 73,
+    status: "ok",
+    payload: { ticketId: "RP-1047", warrantyStatus: "in_warranty" },
+  },
+  {
+    id: "trace-6",
+    timestamp: "14:09:45",
+    functionName: "report_issue",
+    stepName: "repeat_fault_check",
+    summary: "E15 within 30 days",
+    durationMilliseconds: 54,
+    status: "ok",
+    payload: { ticketId: "RP-1048", isRepeatFault: true, action: "book_free_visit" },
+  },
+  {
+    id: "trace-7",
+    timestamp: "14:11:02",
+    functionName: "report_issue",
+    stepName: "safety_scan",
+    summary: "burning smell -> urgent",
+    durationMilliseconds: 39,
+    status: "escalated",
+    payload: { ticketId: "RP-1045", dangerWord: "burning", action: "urgent_safety_escalation" },
+  },
 ];
 
 export const initialChatTurns: ChatTurn[] = [
@@ -261,7 +385,21 @@ export const initialChatTurns: ChatTurn[] = [
   {
     id: "turn-2",
     sender: "agent",
+    calledFunction: "report_issue",
+    traceSummary: "trace: report_issue -> can-fix 0.97 (315 ms)",
     text: "E4 means blocked airflow. Is the air filter dirty? I can guide you on video.",
+  },
+  {
+    id: "turn-3",
+    sender: "customer",
+    text: "Please book a technician for tomorrow morning",
+  },
+  {
+    id: "turn-4",
+    sender: "agent",
+    calledFunction: "confirm_visit_booking",
+    traceSummary: "trace: confirm_visit_booking -> 200 visit_booked (412 ms)",
+    text: "Booked technician Karthik for 2026-12-19 morning slot on ticket RP-1043.",
   },
 ];
 
