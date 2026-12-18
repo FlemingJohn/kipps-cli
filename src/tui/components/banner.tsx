@@ -1,7 +1,9 @@
 import { Box, Text } from "ink";
+import { kippsColors } from "../../theme.js";
 
 export interface BannerProps {
   terminalWidth: number;
+  signedIn: boolean;
   organizationName: string;
   userEmail: string;
   activeAgentName: string;
@@ -10,62 +12,80 @@ export interface BannerProps {
 
 export function Banner({
   terminalWidth,
+  signedIn,
   organizationName,
   userEmail,
   activeAgentName,
   activeAgentModel,
 }: BannerProps) {
-  if (terminalWidth < 68) {
+  if (terminalWidth < 76) {
     return (
-      <Box flexDirection="column" borderStyle="round" borderColor="#4B5563" paddingX={1}>
+      <Box flexDirection="column" borderStyle="round" borderColor={kippsColors.border} paddingX={1}>
         <Text>
-          <Text bold color="#F8FAFC">
+          <Text bold color={kippsColors.text}>
             kipps
           </Text>{" "}
-          <Text color="#C47DFF">●</Text> <Text color="gray">v0.1.0</Text>
+          <Text color={kippsColors.accent}>●</Text> <Text color={kippsColors.muted}>v0.1.0</Text>
         </Text>
-        <Text color="gray">
-          {organizationName} · {userEmail}
-        </Text>
-        <Text color="gray">
-          {activeAgentName} ({activeAgentModel})
-        </Text>
+        {signedIn ? (
+          <>
+            <Text color={kippsColors.muted}>
+              {organizationName} · {userEmail}
+            </Text>
+            <Text color={kippsColors.muted}>
+              {activeAgentName} ({activeAgentModel})
+            </Text>
+          </>
+        ) : (
+          <Text color={kippsColors.accent}>Run /login to connect your organization</Text>
+        )}
       </Box>
     );
   }
 
   return (
-    <Box borderStyle="round" borderColor="#4B5563" paddingX={2} paddingY={0} gap={4}>
+    <Box borderStyle="round" borderColor={kippsColors.border} paddingX={2} paddingY={0} gap={4}>
       <Box flexDirection="column">
-        <Text bold color="#F8FAFC">
+        <Text bold color={kippsColors.text}>
           █ ▄▀
         </Text>
-        <Text bold color="#F8FAFC">
+        <Text bold color={kippsColors.text}>
           █ ▀  █ █▀█ █▀█ █▀▀
         </Text>
-        <Text bold color="#F8FAFC">
+        <Text bold color={kippsColors.text}>
           {"█ "}
-          <Text color="#C47DFF">●</Text>
+          <Text color={kippsColors.accent}>●</Text>
           {"  █ █▄█ █▄█ ▄▄█"}
         </Text>
-        <Text bold color="#F8FAFC">
+        <Text bold color={kippsColors.text}>
           {"       █   █"}
         </Text>
       </Box>
 
       <Box flexDirection="column" justifyContent="center">
         <Text>
-          <Text bold color="#F8FAFC">
+          <Text bold color={kippsColors.text}>
             Welcome to Kipps CLI
           </Text>{" "}
-          <Text color="gray">v0.1.0</Text>
+          <Text color={kippsColors.muted}>v0.1.0</Text>
         </Text>
-        <Text color="gray">
-          org: <Text color="#F8FAFC">{organizationName}</Text> · {userEmail}
-        </Text>
-        <Text color="gray">
-          agent: <Text color="#C47DFF">{activeAgentName}</Text> ({activeAgentModel})
-        </Text>
+        {signedIn ? (
+          <>
+            <Text color={kippsColors.muted}>
+              org: <Text color={kippsColors.text}>{organizationName}</Text> · {userEmail}
+            </Text>
+            <Text color={kippsColors.muted}>
+              agent: <Text color={kippsColors.accent}>{activeAgentName}</Text> ({activeAgentModel})
+            </Text>
+          </>
+        ) : (
+          <>
+            <Text color={kippsColors.warning}>status: not signed in</Text>
+            <Text color={kippsColors.muted}>
+              Run <Text color={kippsColors.accent}>/login</Text> to authenticate your organization
+            </Text>
+          </>
+        )}
       </Box>
     </Box>
   );
