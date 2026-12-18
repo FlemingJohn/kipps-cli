@@ -1,12 +1,34 @@
 import { Box, Text, useInput } from "ink";
 import { useState } from "react";
+import type { TraceEntry } from "../../kipps-client/kipps-client.js";
+import { getStatusColor, kippsColors } from "../../theme.js";
 import { KeybindingsFooter } from "../components/keybindings-footer.js";
+import { Table, type TableColumn } from "../components/table.js";
 import { useLiveTraces } from "../hooks/use-live-traces.js";
 
 export interface TracesPaneProps {
   streamEnabled: boolean;
   promptEmpty: boolean;
 }
+
+const traceColumns: Array<TableColumn<TraceEntry>> = [
+  { key: "time", title: "TIME", getValue: (entry) => entry.timestamp, getColor: () => kippsColors.muted },
+  { key: "functionName", title: "FUNCTION", getValue: (entry) => entry.functionName },
+  { key: "stepName", title: "STEP", getValue: (entry) => entry.stepName, getColor: () => kippsColors.muted },
+  { key: "summary", title: "SUMMARY", getValue: (entry) => entry.summary, getColor: () => kippsColors.muted },
+  {
+    key: "duration",
+    title: "DURATION",
+    getValue: (entry) => `${entry.durationMilliseconds} ms`,
+    getColor: () => kippsColors.accent,
+  },
+  {
+    key: "status",
+    title: "STATUS",
+    getValue: (entry) => entry.status,
+    getColor: (entry) => getStatusColor(entry.status),
+  },
+];
 
 export function TracesPane({ streamEnabled, promptEmpty }: TracesPaneProps) {
   const { traces, paused } = useLiveTraces(streamEnabled);
@@ -32,54 +54,23 @@ export function TracesPane({ streamEnabled, promptEmpty }: TracesPaneProps) {
 
   return (
     <Box flexDirection="column" flexGrow={1} justifyContent="space-between">
-      <Box flexDirection="column" paddingX={1} paddingY={1}>
-        <Box justifyContent="space-between">
-          <Text bold color="#F8FAFC">
-            <Text color="#C47DFF">● </Text>
+      <Box flexDirection="column" paddingTop={1}>
+        <Box justifyContent="space-between" paddingX={2}>
+          <Text bold color={kippsColors.text}>
+            <Text color={kippsColors.accent}>● </Text>
             Traces · {paused ? "paused" : "live"}
           </Text>
-          <Text color="gray">{traces.length} events</Text>
+          <Text color={kippsColors.muted}>{traces.length} events</Text>
         </Box>
 
-        <Box flexDirection="column" marginTop={1}>
-          {visibleTraces.length === 0 ? (
-            <Text color="gray">No trace events.</Text>
-          ) : (
-            visibleTraces.map((entry, index) => {
-              const isSelected = index === safeIndex;
-              const statusColor = entry.status === "ok" ? "green" : entry.status === "escalated" ? "yellow" : "red";
-              return (
-                <Box key={entry.id}>
-                  <Text color={isSelected ? "#C47DFF" : "gray"}>{isSelected ? "▸ " : "  "}</Text>
-                  <Text color="gray">{entry.timestamp.padEnd(10, " ")}</Text>
-                  <Text bold={isSelected} color="#F8FAFC">
-                    {entry.functionName.padEnd(23, " ")}
-                  </Text>
-                  <Text color="gray">{entry.stepName.padEnd(18, " ")}</Text>
-                  <Text color="gray">{entry.summary.padEnd(26, " ")}</Text>
-                  <Text color="#C47DFF">{`${entry.durationMilliseconds} ms`.padStart(7, " ")} </Text>
-                  <Text color={statusColor}>{entry.status}</Text>
-                </Box>
-              );
-            })
-          )}
-        </Box>
+        <Table columns={traceColumns} rows={visibleTraces} selectedIndex={safeIndex} emptyText="No trace events." />
 
         {expanded && selectedTrace ? (
-          <Box
-            flexDirection="column"
-            marginTop={1}
-            paddingTop={1}
-            borderStyle="single"
-            borderBottom={false}
-            borderLeft={false}
-            borderRight={false}
-            borderColor="#4B5563"
-          >
-            <Text bold color="#C47DFF">
+          <Box flexDirection="column" paddingX={2} marginTop={1}>
+            <Text bold color={kippsColors.accent}>
               Payload · {selectedTrace.functionName}.{selectedTrace.stepName}
             </Text>
-            <Text color="#F8FAFC">{JSON.stringify(selectedTrace.payload, null, 2)}</Text>
+            <Text color={kippsColors.text}>{JSON.stringify(selectedTrace.payload, null, 2)}</Text>
           </Box>
         ) : null}
       </Box>
