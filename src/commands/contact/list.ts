@@ -1,11 +1,17 @@
-import chalk from "chalk";
 import { listContacts } from "../../kipps-client/kipps-client.js";
+import { formatBorderedTable, paintStatus, writeTableLines } from "../terminal-box.js";
 
 export function runContactListCommand(writeLine: (line: string) => void = console.log): void {
   const contacts = listContacts();
-  for (const contact of contacts) {
-    writeLine(
-      `${chalk.bold(contact.name.padEnd(18, " "))} ${contact.phone.padEnd(15, " ")} ${contact.ticketId.padEnd(9, " ")} ${contact.ticketStatus}`,
-    );
-  }
+  const lines = formatBorderedTable(
+    [
+      { title: "NAME", getValue: (contact) => contact.name },
+      { title: "PHONE", getValue: (contact) => contact.phone },
+      { title: "CITY", getValue: (contact) => contact.city },
+      { title: "TICKET", getValue: (contact) => contact.ticketId },
+      { title: "STATUS", getValue: (contact) => paintStatus(contact.ticketStatus) },
+    ],
+    contacts,
+  );
+  writeTableLines(lines, writeLine);
 }
