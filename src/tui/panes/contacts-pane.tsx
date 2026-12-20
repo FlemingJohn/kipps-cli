@@ -47,18 +47,18 @@ export function ContactsPane({ promptEmpty }: ContactsPaneProps) {
 
         {selectedContact ? (
           <Box flexDirection="column" paddingX={2} marginTop={1}>
-            <Text>
+            <Text wrap="truncate">
               <Text color={kippsColors.accent}>● </Text>
               <Text bold color={kippsColors.text}>
                 {selectedContact.name}
               </Text>{" "}
               <Text color={kippsColors.muted}>({selectedContact.applianceType})</Text>
             </Text>
-            <Text color={kippsColors.muted}>
+            <Text wrap="truncate" color={kippsColors.muted}>
               {"  tags          "}
               <Text color={kippsColors.text}>{selectedContact.tags.join(", ")}</Text>
             </Text>
-            <Text color={kippsColors.muted}>
+            <Text wrap="truncate" color={kippsColors.muted}>
               {"  last message  "}
               <Text color={kippsColors.text}>{selectedContact.lastMessage}</Text>
             </Text>
