@@ -14,28 +14,22 @@ export function useTerminalSize(onBeforeResizeRender?: () => void): TerminalSize
   });
 
   useEffect(() => {
-    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
-
     function handleResize(): void {
-      if (resizeTimer !== undefined) {
-        clearTimeout(resizeTimer);
+      const nextColumns = stdout.columns ?? 100;
+      const nextRows = stdout.rows ?? 30;
+      if (onBeforeResizeRender) {
+        onBeforeResizeRender();
       }
-      resizeTimer = setTimeout(() => {
-        const nextColumns = stdout.columns ?? 100;
-        const nextRows = stdout.rows ?? 30;
-        if (onBeforeResizeRender) {
-          onBeforeResizeRender();
+      setSize((previous) => {
+        if (previous.columns === nextColumns && previous.rows === nextRows) {
+          return previous;
         }
-        stdout.write("\x1B[2J\x1B[H");
-        setSize({ columns: nextColumns, rows: nextRows });
-      }, 80);
+        return { columns: nextColumns, rows: nextRows };
+      });
     }
 
     stdout.on("resize", handleResize);
     return () => {
-      if (resizeTimer !== undefined) {
-        clearTimeout(resizeTimer);
-      }
       stdout.off("resize", handleResize);
     };
   }, [stdout, onBeforeResizeRender]);
