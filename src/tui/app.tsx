@@ -328,16 +328,19 @@ export function App({ initialPane = "home", streamTraces = true, onClearScreen }
   if (windowTooSmall) {
     return (
       <Box
-        width={terminalSize.columns}
+        width="100%"
         height={frameHeight}
+        overflow="hidden"
         flexDirection="column"
         justifyContent="center"
         alignItems="center"
         borderStyle="round"
         borderColor={kippsColors.border}
       >
-        <Text color={kippsColors.accent}>kipps ●</Text>
-        <Text color={kippsColors.muted}>
+        <Text wrap="truncate" color={kippsColors.accent}>
+          kipps ●
+        </Text>
+        <Text wrap="truncate" color={kippsColors.muted}>
           Window too small ({terminalSize.columns}x{terminalSize.rows}) — zoom out slightly
         </Text>
       </Box>
@@ -346,8 +349,9 @@ export function App({ initialPane = "home", streamTraces = true, onClearScreen }
 
   return (
     <Box
-      width={terminalSize.columns}
+      width="100%"
       height={frameHeight}
+      overflow="hidden"
       flexDirection="column"
       borderStyle="round"
       borderColor={kippsColors.border}
@@ -359,7 +363,7 @@ export function App({ initialPane = "home", streamTraces = true, onClearScreen }
         activePane={activePane}
       />
 
-      <Box flexDirection="column" flexGrow={1}>
+      <Box flexDirection="column" flexGrow={1} overflow="hidden">
         {activePane === "home" ? (
           <HomePane
             terminalWidth={Math.max(40, terminalSize.columns - 2)}
