@@ -30,11 +30,13 @@ export function WorkflowGraph({ campaign }: WorkflowGraphProps) {
   return (
     <Box flexDirection="column" paddingX={1} paddingY={0}>
       <Box>
-        <Text color={kippsColors.accent}>{formatNodeShape(triggerNode)}</Text>
+        <Text wrap="truncate" color={kippsColors.accent}>
+          {formatNodeShape(triggerNode)}
+        </Text>
         {middleNode ? (
           <>
             <Text color={kippsColors.muted}> ──▶ </Text>
-            <Text bold color={kippsColors.warning}>
+            <Text wrap="truncate" bold color={kippsColors.warning}>
               {formatNodeShape(middleNode)}
             </Text>
           </>
@@ -42,7 +44,7 @@ export function WorkflowGraph({ campaign }: WorkflowGraphProps) {
         {branchEdges[0] ? (
           <>
             <Text color={kippsColors.success}> ──{String(branchEdges[0].condition ?? "next")}──▶ </Text>
-            <Text color={kippsColors.text}>
+            <Text wrap="truncate" color={kippsColors.text}>
               {nodeLookup.get(branchEdges[0].to) ? formatNodeShape(nodeLookup.get(branchEdges[0].to)!) : branchEdges[0].to}
             </Text>
           </>
@@ -55,7 +57,9 @@ export function WorkflowGraph({ campaign }: WorkflowGraphProps) {
             <Text color={kippsColors.muted}>{branchPadding} └─</Text>
             <Text color={kippsColors.danger}>{String(edge.condition ?? "else")}</Text>
             <Text color={kippsColors.muted}>─▶ </Text>
-            <Text color={kippsColors.text}>{targetNode ? formatNodeShape(targetNode) : edge.to}</Text>
+            <Text wrap="truncate" color={kippsColors.text}>
+              {targetNode ? formatNodeShape(targetNode) : edge.to}
+            </Text>
           </Box>
         );
       })}
