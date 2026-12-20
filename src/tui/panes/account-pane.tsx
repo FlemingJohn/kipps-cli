@@ -59,13 +59,13 @@ export function AccountPane({ session, statusMessage }: AccountPaneProps) {
           <Text bold color={kippsColors.text}>
             Access Tiers
           </Text>
-          <Text>
+          <Text wrap="truncate">
             <Text color={session.apiKeyPresent ? kippsColors.success : kippsColors.muted}>
               {session.apiKeyPresent ? "✓ " : "- "}
             </Text>
             <Text color={kippsColors.muted}>Tier 1 (Api-Key): contacts, campaigns, voicebots, read templates</Text>
           </Text>
-          <Text>
+          <Text wrap="truncate">
             <Text color={signedIn ? kippsColors.success : kippsColors.muted}>{signedIn ? "✓ " : "- "}</Text>
             <Text color={kippsColors.muted}>
               Tier 2 (Dashboard login): agents, functions, knowledge base, template sync
