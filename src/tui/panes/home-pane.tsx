@@ -33,7 +33,7 @@ export function HomePane({
       />
 
       <Box marginTop={1}>
-        <Text color={kippsColors.muted}>
+        <Text wrap="truncate" color={kippsColors.muted}>
           {signedIn ? (
             <>
               Type <Text color={kippsColors.accent}>/</Text> for commands ·{" "}
