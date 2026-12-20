@@ -168,10 +168,12 @@ export function SlashPrompt({
                 <Text color={isSelected ? kippsColors.accent : kippsColors.muted}>
                   {isSelected ? "▸ " : "  "}
                 </Text>
-                <Text bold={isSelected} color={isSelected ? kippsColors.accent : kippsColors.text}>
+                <Text wrap="truncate" bold={isSelected} color={isSelected ? kippsColors.accent : kippsColors.text}>
                   {command.name.padEnd(14, " ")}
                 </Text>
-                <Text color={isSelected ? kippsColors.text : kippsColors.muted}>{command.description}</Text>
+                <Text wrap="truncate" color={isSelected ? kippsColors.text : kippsColors.muted}>
+                  {command.description}
+                </Text>
               </Box>
             );
           })}
@@ -183,11 +185,11 @@ export function SlashPrompt({
         </Box>
       ) : (
         <Box justifyContent="space-between" paddingX={1}>
-          <Text color={kippsColors.muted}>
+          <Text wrap="truncate" color={kippsColors.muted}>
             <Text color={kippsColors.accent}>●</Text>{" "}
             {signedIn ? `${activeAgentName} (${activeAgentModel})` : "Not signed in"}
           </Text>
-          <Text color={kippsColors.muted}>
+          <Text wrap="truncate" color={kippsColors.muted}>
             {signedIn ? "/help for commands · Ctrl+C to exit" : "/login to connect · /help for commands"}
           </Text>
         </Box>
