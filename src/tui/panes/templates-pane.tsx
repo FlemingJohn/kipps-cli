@@ -52,14 +52,17 @@ export function TemplatesPane({ promptEmpty, statusMessage }: TemplatesPaneProps
 
         {selectedTemplate ? (
           <Box flexDirection="column" paddingX={2} marginTop={1}>
-            <Text>
+            <Text wrap="truncate">
               <Text color={kippsColors.accent}>● </Text>
               <Text bold color={kippsColors.text}>
                 {selectedTemplate.name}
               </Text>{" "}
               <Text color={kippsColors.muted}>({selectedTemplate.status})</Text>
             </Text>
-            <Text color={kippsColors.muted}>{"  "}{selectedTemplate.body}</Text>
+            <Text wrap="truncate" color={kippsColors.muted}>
+              {"  "}
+              {selectedTemplate.body}
+            </Text>
           </Box>
         ) : null}
       </Box>
