@@ -14,10 +14,14 @@ export interface KeybindingsFooterProps {
 export function KeybindingsFooter({ hints, statusMessage }: KeybindingsFooterProps) {
   return (
     <Box flexDirection="column" paddingX={1}>
-      {statusMessage ? <Text color={kippsColors.accent}>{statusMessage}</Text> : null}
-      <Box gap={2} flexWrap="wrap">
+      {statusMessage ? (
+        <Text wrap="truncate" color={kippsColors.accent}>
+          {statusMessage}
+        </Text>
+      ) : null}
+      <Box gap={2}>
         {hints.map((hint) => (
-          <Text key={`${hint.key}-${hint.action}`}>
+          <Text wrap="truncate" key={`${hint.key}-${hint.action}`}>
             <Text color={kippsColors.text}>{hint.key}</Text> <Text color={kippsColors.muted}>{hint.action}</Text>
           </Text>
         ))}
