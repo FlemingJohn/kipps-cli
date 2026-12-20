@@ -60,26 +60,26 @@ export function AgentsPane({ promptEmpty, onSelectAgentForChat, statusMessage }:
 
         {selectedAgent ? (
           <Box flexDirection="column" paddingX={2} marginTop={1}>
-            <Text color={kippsColors.muted}>
+            <Text wrap="truncate" color={kippsColors.muted}>
               <Text color={kippsColors.accent}>● </Text>
               <Text bold color={kippsColors.text}>
                 {selectedAgent.name}
               </Text>
             </Text>
-            <Text color={kippsColors.muted}>
+            <Text wrap="truncate" color={kippsColors.muted}>
               {"  knowledge base  "}
               <Text color={kippsColors.text}>{selectedAgent.knowledgeBaseFiles.join(", ")}</Text>
             </Text>
-            <Text color={kippsColors.muted}>
+            <Text wrap="truncate" color={kippsColors.muted}>
               {"  languages       "}
               <Text color={kippsColors.text}>{selectedAgent.languages.join(", ")}</Text>
             </Text>
-            <Text color={kippsColors.muted}>
+            <Text wrap="truncate" color={kippsColors.muted}>
               {"  functions       "}
               <Text color={kippsColors.text}>{selectedAgent.functions.join(", ")}</Text>
             </Text>
             {primaryFunction ? (
-              <Text color={kippsColors.muted}>
+              <Text wrap="truncate" color={kippsColors.muted}>
                 {"  endpoint        "}
                 <Text color={kippsColors.text}>
                   {primaryFunction.method} {primaryFunction.url}
