@@ -34,13 +34,17 @@ export function Header({ signedIn, organizationName, userEmail, activePane }: He
       borderColor={kippsColors.border}
     >
       <Box gap={1}>
-        <Text bold color={kippsColors.text}>
+        <Text wrap="truncate" bold color={kippsColors.text}>
           kipps
         </Text>
         <Text color={kippsColors.accent}>●</Text>
-        <Text color={kippsColors.muted}>/{activePane}</Text>
+        <Text wrap="truncate" color={kippsColors.muted}>
+          /{activePane}
+        </Text>
       </Box>
-      <Text color={kippsColors.muted}>{signedIn ? `${organizationName} · ${userEmail}` : "not signed in"}</Text>
+      <Text wrap="truncate" color={kippsColors.muted}>
+        {signedIn ? `${organizationName} · ${userEmail}` : "not signed in"}
+      </Text>
     </Box>
   );
 }
