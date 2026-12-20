@@ -27,7 +27,7 @@ function fitCellText(text: string, width: number): string {
 function clampColumnWidths(naturalWidths: number[], maximumTotalWidth: number): number[] {
   const widths = [...naturalWidths];
   const borderOverhead = widths.length * 3 + 1;
-  const availableCellSpace = Math.max(widths.length * 4, maximumTotalWidth - borderOverhead);
+  const availableCellSpace = Math.max(widths.length * 3, maximumTotalWidth - borderOverhead);
 
   let totalCellWidth = widths.reduce((sum, width) => sum + width, 0);
   while (totalCellWidth > availableCellSpace) {
@@ -37,10 +37,10 @@ function clampColumnWidths(naturalWidths: number[], maximumTotalWidth: number): 
         widestIndex = index;
       }
     }
-    if ((widths[widestIndex] ?? 0) <= 4) {
+    if ((widths[widestIndex] ?? 0) <= 3) {
       break;
     }
-    widths[widestIndex] = (widths[widestIndex] ?? 4) - 1;
+    widths[widestIndex] = (widths[widestIndex] ?? 3) - 1;
     totalCellWidth -= 1;
   }
 
@@ -55,15 +55,24 @@ export function Table<RowType>({
   emptyText = "No items found.",
 }: TableProps<RowType>) {
   const { stdout } = useStdout();
-  const maximumTableWidth = Math.max(32, (stdout.columns ?? 100) - 4);
+  const maximumTableWidth = Math.max(28, (stdout.columns ?? 100) - 6);
+  const maximumVisibleRows = Math.max(3, (stdout.rows ?? 30) - 16);
 
   if (rows.length === 0) {
     return (
       <Box paddingX={1} paddingY={1}>
-        <Text color={kippsColors.muted}>{emptyText}</Text>
+        <Text wrap="truncate" color={kippsColors.muted}>
+          {emptyText}
+        </Text>
       </Box>
     );
   }
+
+  const windowStart = Math.max(
+    0,
+    Math.min(selectedIndex - Math.floor(maximumVisibleRows / 2), rows.length - maximumVisibleRows),
+  );
+  const visibleRows = rows.slice(windowStart, windowStart + maximumVisibleRows);
 
   const naturalWidths = columns.map((column, columnIndex) => {
     const prefixWidth = selectable && columnIndex === 0 ? 2 : 0;
@@ -83,7 +92,9 @@ export function Table<RowType>({
 
   return (
     <Box flexDirection="column" paddingX={1}>
-      <Text color={kippsColors.border}>{topBorder}</Text>
+      <Text wrap="truncate" color={kippsColors.border}>
+        {topBorder}
+      </Text>
       <Box>
         <Text color={kippsColors.border}>│ </Text>
         {columns.map((column, columnIndex) => {
@@ -91,7 +102,7 @@ export function Table<RowType>({
           const headerText = fitCellText(`${prefix}${column.title}`, columnWidths[columnIndex] ?? 0);
           return (
             <Box key={column.key}>
-              <Text bold color={kippsColors.accent}>
+              <Text wrap="truncate" bold color={kippsColors.accent}>
                 {headerText}
               </Text>
               <Text color={kippsColors.border}> │ </Text>
@@ -99,8 +110,11 @@ export function Table<RowType>({
           );
         })}
       </Box>
-      <Text color={kippsColors.border}>{midBorder}</Text>
-      {rows.map((row, rowIndex) => {
+      <Text wrap="truncate" color={kippsColors.border}>
+        {midBorder}
+      </Text>
+      {visibleRows.map((row, offset) => {
+        const rowIndex = windowStart + offset;
         const isSelected = selectable && rowIndex === selectedIndex;
         return (
           <Box key={rowIndex}>
@@ -117,7 +131,7 @@ export function Table<RowType>({
                     <Text color={isSelected ? kippsColors.accent : kippsColors.muted}>
                       {isSelected ? "▸ " : "  "}
                     </Text>
-                    <Text bold={isSelected} color={color}>
+                    <Text wrap="truncate" bold={isSelected} color={color}>
                       {textSlot}
                     </Text>
                     <Text color={kippsColors.border}> │ </Text>
@@ -127,7 +141,7 @@ export function Table<RowType>({
 
               return (
                 <Box key={column.key}>
-                  <Text bold={isSelected} color={color}>
+                  <Text wrap="truncate" bold={isSelected} color={color}>
                     {fitCellText(rawValue, cellWidth)}
                   </Text>
                   <Text color={kippsColors.border}> │ </Text>
@@ -137,7 +151,15 @@ export function Table<RowType>({
           </Box>
         );
       })}
-      <Text color={kippsColors.border}>{bottomBorder}</Text>
+      <Text wrap="truncate" color={kippsColors.border}>
+        {bottomBorder}
+      </Text>
+      {rows.length > maximumVisibleRows ? (
+        <Text wrap="truncate" color={kippsColors.muted}>
+          {" "}
+          showing {windowStart + 1}-{windowStart + visibleRows.length} of {rows.length}
+        </Text>
+      ) : null}
     </Box>
   );
 }
