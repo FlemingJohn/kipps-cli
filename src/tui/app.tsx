@@ -39,7 +39,7 @@ export interface AppProps {
 }
 
 const fallbackDiffChanges: ResourceChange[] = [
-  { operation: "update", kind: "agent", name: "Repairo Service Agent", summary: "model gemini-3.6-flash -> gemini-3.7-flash" },
+  { operation: "update", kind: "agent", name: "Repairo Service Agent", summary: "model gemini-flash-latest -> gemini-flash-latest" },
   { operation: "create", kind: "function", name: "confirm_visit_booking", summary: "new" },
   { operation: "create", kind: "function", name: "submit_rating", summary: "new" },
   { operation: "warning", kind: "template", name: "repair_completed", summary: "pending Meta approval" },
@@ -54,7 +54,7 @@ const fallbackApplySummary: ApplySummary = {
 };
 
 const fallbackApplyItems: AppliedResourceLine[] = [
-  { kind: "agent", name: "Repairo Service Agent", detail: "gemini-3.7-flash" },
+  { kind: "agent", name: "Repairo Service Agent", detail: "gemini-flash-latest" },
   { kind: "function", name: "report_issue", detail: "POST /issue-reports" },
   { kind: "function", name: "confirm_visit_booking", detail: "POST /visit-bookings" },
   { kind: "function", name: "submit_rating", detail: "POST /feedback" },
