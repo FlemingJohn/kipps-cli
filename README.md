@@ -2,7 +2,7 @@
 
 A terminal tool for building and running Kipps.AI agents as code, instead of clicking through the dashboard.
 
-> Status: concept proposal to share with the Kipps team. Nothing is integrated or built yet. This document describes the idea, how it would look, and the stack it would use, based on real friction from building the Repairo hackathon project on Kipps.
+> Status: working prototype on mock data, built to share with the Kipps team. The CLI commands and the full TUI run today; they are not connected to the live Kipps API yet. The idea comes from real friction while building the Repairo hackathon project on Kipps.
 
 ## Why this exists
 
