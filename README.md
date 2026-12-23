@@ -72,91 +72,33 @@ Each pane refreshes live, so you watch a real WhatsApp conversation drive the ag
 
 ## How it looks
 
-Mockups, not screenshots. They show the intended feel.
+Real screenshots of the TUI (`kipps ui`), captured from the running app at 120 × 34.
 
-### TUI — agents pane
-
-```
-┌ kipps ──────────────────────────────────────────────── org: Repairo · you@repairo.in ┐
-│ [1] Agents  [2] Campaigns  [3] Contacts  [4] Traces  [5] Chat  [6] Templates          │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│  NAME                     TYPE       MODEL             AUTO-REPLY   FUNCTIONS           │
-│ ▸ Repairo Service Agent   whatsapp   gemini-3.7-flash  on           3                   │
-│   Lead Qualifier          whatsapp   gemini-3.6-flash  off          1                   │
-│   Store Voicebot          voice      gemini-live       -            2                   │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│  Repairo Service Agent                                                                  │
-│  knowledge base: 3 files trained · languages: en, hi, ta, +regional                     │
-│  functions: report_issue · confirm_visit_booking · submit_rating                        │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│ ↑↓ move  ⏎ open  e edit  d diff  a apply  / filter  ? help  q quit                      │
-└───────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-### TUI — chat pane (test without a phone)
-
-```
-┌ Chat · Repairo Service Agent ───────────────────────────────────────────────────────────┐
-│ you ▸ AC not cooling, E4 on the display                                                  │
-│ bot ▸ E4 means blocked airflow. Is the air filter dirty? I can guide you on video.       │
-│ you ▸ book a technician                                                                  │
-│ bot ▸ [calls confirm_visit_booking] Which day? Morning, afternoon or evening?            │
-│       ◟ trace: confirm_visit_booking → 200 visit_booked (412 ms)                         │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│ > _                                                                        ⏎ send  q back │
-└───────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-### TUI — traces pane (live tail)
-
-```
-┌ Traces · live ───────────────────────────────────────────────────────────────────────────┐
-│ 14:02:09  report_issue          diagnose        safety 0.01  can-fix 0.97   820 ms  ok     │
-│ 14:02:10  report_issue          save_ticket     RP-1043                      61 ms  ok     │
-│ 14:03:51  confirm_visit_booking record_booking  2026-12-19 morning          120 ms  ok     │
-│ 14:06:20  submit_rating         escalate        low_rating, problem_back      44 ms  esc    │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│ f filter by agent/tool   p pause   c clear   ⏎ expand payload                            │
-└───────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-### TUI — campaign as an ASCII graph
-
-```
-┌ Campaign · repairo-save-contact-fields ──────────────────────── status: running ──────────┐
-│                                                                                            │
-│   (API/Webhook) ──▶ [Router: ticket_id not empty] ──true──▶ (save contact)                 │
-│                                                   └─false─▶ (end)                           │
-│                                                                                            │
-│   leads today: 7      saved: 7      errors: 0                                               │
-└───────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-### CLI — apply and diff
-
-```
-$ kipps diff ./repairo
-~ agent  Repairo Service Agent   model gemini-3.6-flash -> gemini-3.7-flash
-+ function confirm_visit_booking  (new)
-+ function submit_rating          (new)
-= kb      3 files                 (unchanged)
-! template repair_completed       pending Meta approval
-
-$ kipps apply ./repairo
-applied 1 agent, 2 functions in 3.1s
-```
-
-### CLI — doctor (the silent-agent check)
-
-```
-$ kipps doctor
-agent Repairo Service Agent
-  auto-reply ............ on
-  model + key ........... gemini-3.7-flash, key present
-  gemini quota .......... FAIL  429 resource exhausted, resets in 00:42
-  whatsapp number ....... connected (+91 76048 31363)
-1 problem found: enable billing on the Gemini key, or switch the model.
-```
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-home.png" alt="Home: Signed-in org, active agent, slash commands"><br><b>Home</b><br>Signed-in org, active agent, slash commands</td>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-agents.png" alt="Agents: Every agent in the org, with model, auto-reply and functions"><br><b>Agents</b><br>Every agent in the org, with model, auto-reply and functions</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-chat.png" alt="Chat: Test the agent without a phone, tool calls traced inline"><br><b>Chat</b><br>Test the agent without a phone, tool calls traced inline</td>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-traces.png" alt="Traces: Live tail of every agent step and tool call"><br><b>Traces</b><br>Live tail of every agent step and tool call</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-campaigns.png" alt="Campaigns: Run status, leads, and the workflow as an ASCII graph"><br><b>Campaigns</b><br>Run status, leads, and the workflow as an ASCII graph</td>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-contacts.png" alt="Contacts: Search contacts and their custom fields"><br><b>Contacts</b><br>Search contacts and their custom fields</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-templates.png" alt="Templates: Meta approval status, one command to sync"><br><b>Templates</b><br>Meta approval status, one command to sync</td>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-doctor.png" alt="Doctor: Catches the silent-agent problem: Gemini quota exhausted"><br><b>Doctor</b><br>Catches the silent-agent problem: Gemini quota exhausted</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-diff.png" alt="Diff: Local config vs the live account, before you apply"><br><b>Diff</b><br>Local config vs the live account, before you apply</td>
+    <td align="center" width="50%"><img src="docs/screenshots/kipps-tui-apply.png" alt="Apply: Push agents, functions, templates and campaigns in one go"><br><b>Apply</b><br>Push agents, functions, templates and campaigns in one go</td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/kipps-tui-help.png" alt="Help: every slash command" width="50%"><br><b>Help</b><br>Every slash command in one place</td>
+  </tr>
+</table>
 
 ## Config as code
 
